@@ -4,6 +4,14 @@ This file is the working discipline for any agent that uses or edits a recipe he
 
 Every rule below states an **outcome that must hold**. Where a mechanism is named, it is an example of one way to meet the outcome, not the requirement.
 
+## Everything here is public
+
+This is an open-source repository under the Apache License 2.0. **Every artifact that reaches it is public and permanent**: files, commit messages, branch and tag names, pull request and issue text and comments, review notes, release notes and assets, and CI logs. Anyone can read, copy and redistribute them, and git history keeps them even after a later change removes them.
+
+- Write every artifact for that public audience, as the human contributor who publishes it (section 8), clear to technical and non-technical readers alike.
+- Before anything leaves your local machine, assume it can never be taken back: no private data, personal paths, credentials, tokens or keys, and no material you do not have the right to publish under the repository's licence (section 6).
+- Material from a person's own project (their photos, folders, names, event) stays with them; only the generic method and synthetic or consented examples come here.
+
 ## 1. Start from the objective, not from a tool
 
 - The order is: the person's objective; the outcome that must hold; its sub-outcomes; the risk to each; the control that treats it. Every control traces back to an outcome.
@@ -50,7 +58,7 @@ A recipe here is a chef's recipe: the steps are known, but every kitchen, tool v
 ## 6. Privacy and consent travel with the work
 
 - Deliverables meant for sharing carry no identifying metadata the person did not choose to share. For example: strip device serial numbers and GPS, keep capture date and camera model, and verify that the image data is unchanged.
-- Nothing from a person's private project goes into this public repository: no photos of people, names, places, event details, file paths or device identifiers. Use synthetic or consented examples, and describe a session in generic terms.
+- Nothing from a person's private project goes into this public repository (see "Everything here is public"): no photos of people, names, places, event details, file paths, device identifiers, credentials or tokens. Use synthetic or consented examples, and describe a session in generic terms.
 - Publishing, pushing, posting and sharing are outward-facing. Ask first.
 
 ## 7. One canonical source, linked for every harness
@@ -66,7 +74,7 @@ A recipe here is a chef's recipe: the steps are known, but every kitchen, tool v
 - This repository serves technical and non-technical people alike: designers, photographers and other creatives as well as developers. Anything a person will read (README, recipe intros, pull requests, issues, reports to the person) must work for both.
 - Open with a plain-English summary: what it is or what changed, why it matters, and what the reader needs to do, with no jargon, file names or code. Technical detail follows, clearly separated, for those who want it. For pull requests this shape is the template in `.github/pull_request_template.md`: Summary, What changes (a Scope | Before | After | Reason table when useful), Verification & review, all concise; everything else in a collapsed `<details>` section for future work.
 - Explain a necessary technical term in a few words the first time it appears, or link to an explanation. Prefer the reader's words (photos, folders, the app) over the tool's words (paths, flags, APIs).
-- **Write in the author's voice.** Pull requests, issues, commit messages and docs are published under the human contributor's name, so write them as that person speaking to readers and reviewers ("this adds", "after merging, run"), never as an assistant speaking to its user ("my proposals", "tell me if", "you asked for"). Open choices are stated as the author's plan or as options for reviewers, not as questions to the author.
+- **Write in the author's voice.** Pull requests, issues, commit messages and docs are public and published under the human contributor's name, so write them as that person speaking to readers and reviewers ("this adds", "after merging, run"), never as an assistant speaking to its user ("my proposals", "tell me if", "you asked for"). Open choices are stated as the author's plan or as options for reviewers, not as questions to the author.
 - **No agent or tool attribution.** This repository is not a billboard for the assistants that helped write it. Do not add "generated with" lines, co-author trailers naming an AI assistant, badges, or similar credits to commits, pull requests, issues, documentation or outputs. The human contributor is the author. Naming a tool is fine where it is part of the content (for example "tested with Photoshop", or install steps for a particular app).
 
 ## 9. Review and simplify before anyone else reads it

@@ -56,6 +56,9 @@ Pushing a version tag (for example `v0.2.0`) publishes a release with one ready-
 
 ## Privacy and consent
 
+Everything you submit (files, commit messages, pull request and issue text, release notes) is public and permanent in an open-source repository; git history keeps it even after it is removed. See the "Everything here is public" section of [AGENTS.md](AGENTS.md).
+
+
 - Never commit material from someone else's private project: no photos or recordings of people without their consent, no names, places, event details, file paths, account names or device serial numbers.
 - Describe worked examples in generic terms; use synthetic or consented examples.
 - Strip identifying metadata from any example file you add.
