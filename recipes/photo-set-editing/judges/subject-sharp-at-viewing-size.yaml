@@ -1,0 +1,14 @@
+judge: subject-sharp-at-viewing-size
+description: Is the main subject of each delivered frame acceptably sharp at the size people will view it?
+instructions: |
+  You are given one delivered image at its sharing size and the person's brief.
+  Identify the main subject the frame is about (usually a face, a gesture or a held object).
+  Pass when that subject is acceptably sharp at this size: features and edges read clearly,
+  with no obvious motion blur or missed focus. Do not judge background sharpness, and do not
+  fail an image only because smooth areas (white garments, walls) look soft.
+  Fail when the main subject is blurred and nothing else in the frame carries the story.
+llm:
+  provider: anthropic
+  model: claude-sonnet-5-5
+  request:
+    temperature: 0

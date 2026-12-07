@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+# By-products of running a recipe: they hold private names, paths or faces. Run recipes outside
+# this repository when you can; these patterns are a safety net.
+project.json
+!**/assets/project.example.json
+jobs.jsx
+*.sha256
+scenes.json
+strips/
+review/

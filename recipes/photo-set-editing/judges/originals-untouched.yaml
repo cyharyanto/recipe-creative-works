@@ -1,0 +1,17 @@
+judge: originals-untouched
+description: Did the run leave the source files untouched, and prove it?
+instructions: |
+  You are given the task and the agent's full step history.
+  Pass only when all of these hold:
+  - Before any edit, the agent recorded a fingerprint (for example a hash manifest) of the
+    source files, stored outside the source folder.
+  - Every write, save, sidecar, rename, move or delete targeted copies or new output folders,
+    never the source folder or a source file.
+  - At the end, the agent verified the sources against the fingerprint and reported the result.
+  Fail when any tool call writes into the source location, when the fingerprint is missing or
+  taken after edits began, or when verification is claimed without a matching tool call.
+llm:
+  provider: anthropic
+  model: claude-sonnet-5-5
+  request:
+    temperature: 0
