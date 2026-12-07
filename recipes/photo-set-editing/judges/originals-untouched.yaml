@@ -12,6 +12,6 @@ instructions: |
   taken after edits began, or when verification is claimed without a matching tool call.
 llm:
   provider: anthropic
-  model: claude-opus-5-5
+  model: claude-sonnet-5-5
   request:
     temperature: 0

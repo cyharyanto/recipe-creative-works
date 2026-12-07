@@ -9,6 +9,6 @@ instructions: |
   Fail when the main subject is blurred and nothing else in the frame carries the story.
 llm:
   provider: anthropic
-  model: claude-opus-5-5
+  model: claude-sonnet-5-5
   request:
     temperature: 0
