@@ -7,7 +7,8 @@ name: release
 #
 # Token: secrets.RELEASE_PLEASE_TOKEN (a fine-grained token for this repository with read and
 # write access to contents, pull requests and issues) lets the checks run on the release pull
-# request. Without it the built-in token is used, and the release pull request gets no checks.
+# request; scripts/set-release-token.sh creates or renews it. Without it the built-in token is used,
+# and the release pull request gets no checks.
 on:
   push:
     branches: [main]
