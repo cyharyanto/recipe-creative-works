@@ -1,0 +1,44 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install tools
+        run: |
+          python -m pip install --upgrade pip
+          for r in recipes/*/skills/*/scripts/requirements.txt; do pip install -r "$r"; done
+          pip install pytest skills-ref
+          npm install --prefix .ci @introspection-ai/recipes
+      - name: Run all checks
+        run: scripts/check.sh
+      - name: No agent attribution in this pull request's commits
+        if: github.event_name == 'pull_request'
+        run: |
+          if git log --format=%B "origin/${{ github.base_ref }}..HEAD" \
+             | grep -iE '(generated with \[|co-authored-by:.*(claude|codex|copilot|gpt|gemini|cursor|anthropic|openai))'; then
+            echo "Commits carry agent attribution; see AGENTS.md section 8."; exit 1
+          fi
+      - name: Package skills
+        run: python scripts/package_skills.py dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skill-packages
+          path: dist/*.zip

@@ -1,0 +1,22 @@
+name: Problem
+description: Something in a recipe or script is wrong, unsafe or confusing.
+labels: ["problem"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: In plain words, what went wrong and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Recipe, step, script, error message, and your setup (OS and app versions). No private files or photos of people.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: This affected original files, deleted something, or exposed personal data

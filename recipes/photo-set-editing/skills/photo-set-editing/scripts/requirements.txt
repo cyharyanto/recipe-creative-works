@@ -1,0 +1,8 @@
+# Python packages for the helper scripts (install in a virtual environment).
+numpy
+Pillow
+exifread
+opencv-python-headless
+piexif
+imagehash
+rawpy

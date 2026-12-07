@@ -31,6 +31,7 @@ Read [AGENTS.md](AGENTS.md) first; every recipe follows it. In short, a recipe:
 - One canonical home per file. A recipe lives in `recipes/<recipe>/` (a Pi recipe package) with its method in `recipes/<recipe>/skills/<skill>/SKILL.md` (an Agent Skill: `name` in lowercase-hyphen form matching the folder, a `description` that says what it does and when to use it, under about 500 lines; details go in `references/`).
 - Do not copy a skill into a harness folder. Run `scripts/sync-harness-links.sh` to create the links, and `scripts/sync-harness-links.sh --check` before you open a pull request.
 - Add your recipe to [registry.yaml](registry.yaml) and the table in [README.md](README.md).
+- Put tests for helper scripts in `recipes/<recipe>/tests/`. See [docs/testing-a-recipe.md](docs/testing-a-recipe.md).
 
 ## Pull request description
 
@@ -49,6 +50,10 @@ Pull requests are merged with **squash merge**: one commit per pull request on `
 - Extended description: a **diff summary**, grouped by area (recipes, scripts, docs, repository rules), naming the files or folders touched and what changed in each, so the history explains itself without opening the diff.
 - No agent or tool attribution in the squash commit (see AGENTS.md section 8).
 
+## Releases
+
+Pushing a version tag (for example `v0.2.0`) publishes a release with one ready-to-upload ZIP per skill, built by `scripts/package_skills.py`. Designers download skills from the Releases page.
+
 ## Privacy and consent
 
 - Never commit material from someone else's private project: no photos or recordings of people without their consent, no names, places, event details, file paths, account names or device serial numbers.
@@ -63,7 +68,8 @@ Pull requests are merged with **squash merge**: one commit per pull request on `
 - [ ] File safety: originals untouched (and how it is proven), new folder per version, no deletion without consent
 - [ ] Tested scope stated (operating system, application versions); untested parts marked as such
 - [ ] Scripts run on a small sample; no hard-coded personal paths
-- [ ] `scripts/sync-harness-links.sh --check` passes
+- [ ] `scripts/check.sh` passes locally (CI runs the same checks on every pull request)
+- [ ] For recipe behaviour changes: a live check on test inputs (see docs/testing-a-recipe.md), noted in the pull request
 - [ ] `registry.yaml` and `README.md` updated
 - [ ] No private or identifying material
 - [ ] Pull request follows the template: Summary, What changes, Verification & review, then collapsed details (see AGENTS.md section 8)

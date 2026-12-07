@@ -63,9 +63,14 @@ def strip(path):
             os.remove(tmp)
 
 
-for p in sys.argv[1:]:
-    try:
-        strip(p)
-    except Exception as e:
-        sys.exit(f'ABORT on {p}: {e} (file left unchanged)')
-print(f'stripped {len(sys.argv) - 1} file(s); tags verified gone and pixel data verified unchanged')
+def main():
+    for p in sys.argv[1:]:
+        try:
+            strip(p)
+        except Exception as e:
+            sys.exit(f'ABORT on {p}: {e} (file left unchanged)')
+    print(f'stripped {len(sys.argv) - 1} file(s); tags verified gone and pixel data verified unchanged')
+
+
+if __name__ == '__main__':
+    main()

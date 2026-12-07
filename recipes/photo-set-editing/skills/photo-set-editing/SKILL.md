@@ -76,6 +76,8 @@ Pick the steps below that the chosen work needs. Skip none of the safety and tas
 2. Discover the equipment available: which editors and libraries are installed and scriptable, the GPU, disk space. Prefer the person's own professional tools when they can be driven reliably; fall back to libraries otherwise.
 3. **Read the manual** for each tool and feature you plan to use (current version's documentation and release notes). Note limits that affect this set, for example formats a feature does not support. A search summary is a lead; open the page.
 
+Helpers used in the worked example (fingerprints, previews and contact sheets, setting probes, colour matching, face crops, metadata stripping) are listed in [scripts/README.md](scripts/README.md). They are examples: test them on copies before relying on them.
+
 ## Step 5. Mise en place (safety baseline)
 
 1. Fingerprint every source file and keep the manifest outside the source folder.

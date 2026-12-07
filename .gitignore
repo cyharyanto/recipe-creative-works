@@ -10,3 +10,6 @@ jobs.jsx
 scenes.json
 strips/
 review/
+# Local tooling and build outputs
+.ci/
+dist/

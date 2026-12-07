@@ -29,7 +29,7 @@ Menus change between app versions, so **read the app's current help page first**
 Help page: [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
 1. Turn on **Code execution and file creation** (in the newer layout: **Create and edit files**) under **Settings > Capabilities**. On Team and Enterprise plans, an owner may need to allow skills first.
-2. Get the skill folder: on this page click **Code > Download ZIP**, unzip it, and find the folder `recipes/photo-set-editing/skills/photo-set-editing`. Compress **that folder** into a ZIP (the ZIP must contain the folder, not just the files inside it).
+2. Get the skill as a ZIP: open this repository's **Releases** page and download `photo-set-editing.zip` from the latest release. (No release yet? Click **Code > Download ZIP**, unzip it, find the folder `recipes/photo-set-editing/skills/photo-set-editing`, and compress **that folder** into a ZIP: the ZIP must contain the folder, not just the files inside it.)
 3. Go to **Customize > Skills**, click **+**, then **Create skill > Upload a skill**, and choose your ZIP. Make sure it is switched on.
 4. Start a chat and say what you want, for example: *"Can you edit my event photos into shareable JPEGs?"* The recipe starts by asking its questions.
 
@@ -69,11 +69,12 @@ recipes/<recipe>/                 # a recipe: also a Pi recipe package (pi.recip
   skills/<skill>/scripts/         # example helpers
   skills/<skill>/assets/          # templates
   judges/*.yaml                   # rubrics for meaning-dependent checks
+  tests/                          # unit tests for the recipe's scripts
 .claude/skills/<skill> -> recipes/<recipe>/skills/<skill>
 .agents/skills/<skill> -> recipes/<recipe>/skills/<skill>
 ```
 
-`scripts/sync-harness-links.sh` regenerates the links; `--check` reports problems without changing anything.
+`scripts/sync-harness-links.sh` regenerates the links; `--check` reports problems without changing anything. `scripts/check.sh` runs every check (links, skill and package validation, unit tests, hygiene); CI runs it on every pull request. See [docs/testing-a-recipe.md](docs/testing-a-recipe.md).
 
 ### Harnesses
 
