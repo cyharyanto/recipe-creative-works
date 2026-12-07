@@ -6,8 +6,8 @@
 # GitHub creates fine-grained tokens only in the browser. This script opens the token page with
 # the name, expiry and permissions filled in. GitHub's link cannot pre-select repositories, so you
 # choose "Only select repositories", pick this repository, click Generate and paste the token here.
-# The script saves the token only when it reaches this repository and no other one you own or
-# collaborate on, then prints its expiry date; the next release run confirms its write access.
+# The script saves the token only when it can write to this repository and to no other one you can
+# push to (tested without writing anything), then prints its expiry date.
 # The token is never shown or written to disk. Needs: gh (signed in), curl, jq.
 set -euo pipefail
 
@@ -41,11 +41,21 @@ status=$(awk 'NR==1{print $2}' <<<"$headers")
 [[ $status == 200 ]] || { echo "GitHub refused the token (HTTP $status)" >&2; exit 1; }
 expiry=$(awk -F': ' 'tolower($1)=="github-authentication-token-expiration"{print $2}' <<<"$headers" | tr -d '\r')
 
-# Repository access: exactly this repository (fail closed on anything else).
-reached=$(api "https://api.github.com/user/repos?per_page=100" | jq -r '.[].full_name' | sort)
-others=$(grep -vxF "$repo" <<<"$reached" | grep -c . || true)
-if (( others > 0 )) || ! grep -qxF "$repo" <<<"$reached"; then
-  echo "Not saved: the token must reach $repo and nothing else (it reaches $others other repositories)." >&2
+# Write access: this repository and no other. Every token can read all public repositories, so
+# the test is writing: an empty file update is rejected as incomplete (422) where the token may
+# write, and refused (403 or 404) where it may not. Nothing is written.
+probe='{}'; path=contents/.token-probe
+code=$(api -o /dev/null -w '%{http_code}' -X PUT -d "$probe" "https://api.github.com/repos/$repo/$path")
+[[ $code == 422 ]] || { echo "Not saved: the token cannot write to $repo (HTTP $code)." >&2; exit 1; }
+cfg=$(mktemp); trap 'rm -f "$cfg"' EXIT
+gh api 'user/repos?per_page=100' --paginate -q '.[] | select(.permissions.push) | .full_name' | grep -vxF "$repo" |
+  while read -r r; do printf 'url = "https://api.github.com/repos/%s/%s"\noutput = "/dev/null"\n' "$r" "$path"; done >"$cfg"
+others=0
+if [[ -s $cfg ]]; then
+  others=$(api --parallel --parallel-max 8 -X PUT -d "$probe" -w '%{http_code}\n' -K "$cfg" | grep -cx 422 || true)
+fi
+if (( others > 0 )); then
+  echo "Not saved: the token can also write to $others other repositories." >&2
   echo "Delete it at https://github.com/settings/personal-access-tokens and run this script again," >&2
   echo "choosing 'Only select repositories' with $repo only." >&2
   exit 1
