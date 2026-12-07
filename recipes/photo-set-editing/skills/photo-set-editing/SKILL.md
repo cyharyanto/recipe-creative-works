@@ -19,7 +19,7 @@ metadata:
 This skill may be installed on its own, so its rules travel with it. When it is used from its repository, the full discipline in `AGENTS.md` at the repository root also applies.
 
 1. **Originals stay untouched.** Work in a folder of copies, with the originals outside anything you write to (in an app with a project folder, the project is the copies folder). Fingerprint the originals before work, verify the fingerprints at the end and report the result.
-2. **The photos stay a true record.** Edit the captured pixels: light, colour, crop, noise. Generated or repainted content (for example AI image generation, generative fill, sky replacement) needs the person's explicit request and is labelled in the result.
+2. **The photos stay a true record.** Edit the captured pixels: light, colour, crop, noise. Generated or repainted content (for example AI image generation, generative fill, sky replacement) needs the person's explicit request and is labelled in the result. Edit with a photo editor or image library (for example Photoshop with Camera Raw, darktable, rawpy, Pillow); image generators, including an assistant's built-in one, serve only that explicit request.
 3. **Look, then ask, before you edit.** Offer a quick read-only look at a sample and a recommendation, then run the intake and confirm a brief. When asked "what would you do", describe the plan and wait.
 4. **Taste before you cook.** Read the manual for the tools you rely on (open the page behind any search summary); test the whole chain on 2 to 4 representative copies; show samples and wait for approval before any batch. Trial and error means: predict, change one thing, compare with the previous result, and find out why when surprised.
 5. **Measure to get close, judge by eye to finish,** at the size people will view the result.
@@ -37,6 +37,8 @@ This skill may be installed on its own, so its rules travel with it. When it is 
 | O4 | The look is the one the person asked for, faithful to how the scene really was | Intake answers below; samples approved before the batch |
 | O5 | The result is shareable and private | A standard aspect ratio and size for the destination; identifying metadata removed with the image data verified unchanged |
 | O6 | The person stays in control | Checkpoints: plan, samples, side-by-side review, export to a new folder, no deletion without consent |
+
+**Order of work.** Take the steps in order; each ends at a checkpoint with the person. Name the step you are on when you ask for approval. A confirmed brief leads to Steps 2 and 3; samples come in Step 7, after the inventory, the manual, the fingerprints and a test-kitchen run.
 
 ## Step 1. Look, then ask (intake)
 
@@ -102,7 +104,7 @@ Choose 2 to 4 test items that represent the hard cases: one per device, the nois
 
 ## Step 7. Taste with the person (samples)
 
-Render 4 to 6 representative samples with the proposed look. Show them; adjust to the person's words. Do not run the batch until they approve.
+Render 4 to 6 representative samples with the proposed look, through the full chain from copies of the originals (embedded previews serve only the quick look). Show them; adjust to the person's words. Do not run the batch until they approve.
 
 ## Step 8. Cook the batch
 
