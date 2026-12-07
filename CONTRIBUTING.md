@@ -35,7 +35,7 @@ Read [AGENTS.md](AGENTS.md) first; every recipe follows it. In short, a recipe:
 
 ## Pull request description
 
-Use the template that opens with every pull request ([.github/pull_request_template.md](.github/pull_request_template.md)). Keep the top short and readable for everyone; put the rest in the collapsible section:
+Use the template that opens with every pull request ([.github/pull_request_template.md](.github/pull_request_template.md)). Write it in your own voice as the author, even when an assistant drafted it. Keep the top short and readable for everyone; put the rest in the collapsible section:
 
 1. **Summary**: plain English, a few sentences.
 2. **What changes**: a sentence, or a table of Scope | Before | After | Reason when there are several changes.
