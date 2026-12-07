@@ -2,6 +2,14 @@
 
 Pull requests and forks are welcome: a new recipe, a worked example for another tool, a correction, a note from your own test kitchen. If you would rather keep a variant of your own, fork freely.
 
+## High-priority contributions
+
+The first worked example was tested only on Windows with WSL (a Linux layer) driving Photoshop. Contributions that close this gap are especially welcome:
+
+- **Native Windows** (PowerShell or Python on Windows, no WSL) and **macOS** (for example driving Photoshop through AppleScript or UXP, or a Python/JavaScript bridge) versions of the worked example, with the exact app and OS versions you tested.
+- Worked examples with **other editors** (for example Lightroom Classic, Capture One, Affinity Photo, darktable, RawTherapee) or with library-only pipelines.
+- **Test reports**: run a recipe on your setup and report what worked, what did not, and what you changed. A short issue is enough.
+
 ## License
 
 This repository is licensed under the [Apache License 2.0](LICENSE). By submitting a contribution you agree that it is licensed under the same terms (Apache-2.0, section 5), and that you have the right to submit it.

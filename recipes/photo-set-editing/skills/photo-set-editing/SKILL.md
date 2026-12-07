@@ -12,7 +12,19 @@ metadata:
 
 **Serves:** one person's set of photos from a shoot or event, from a handful to a few hundred.
 **Yields:** a curated, consistent, shareable set in a new folder, plus a report of what was checked.
-**Rule of the kitchen:** nothing is cooked in bulk until a small portion has been tasted, by you and by the person. Read [the repository discipline](../../../../AGENTS.md) before you start; it applies to every step.
+**Rule of the kitchen:** nothing is cooked in bulk until a small portion has been tasted, by you and by the person.
+
+## Kitchen rules (hold on every run)
+
+This skill may be installed on its own, so its rules travel with it. When it is used from its repository, the full discipline in `AGENTS.md` at the repository root also applies.
+
+1. **Originals are never modified.** Fingerprint them before work, work on labelled copies, verify the fingerprints at the end and report the result.
+2. **Ask before you edit.** Run the intake below and confirm a brief first. When asked "what would you do", describe the plan and wait.
+3. **Taste before you cook.** Read the manual for the tools you rely on (a search summary is a lead, not a source); test the whole chain on 2 to 4 representative copies; show samples and wait for approval before any batch. Trial and error means: predict, change one thing, compare with the previous result, and find out why when surprised.
+4. **Measure to get close, judge by eye to finish,** at the size people will view the result.
+5. **No output overwrites an earlier one, and nothing is deleted without consent.** New versions go to new folders; rejects are set aside, labelled.
+6. **Shared deliverables carry no identifying metadata** the person did not choose to share; verify the image data is unchanged. Publishing or sharing anything is the person's decision.
+7. **Report what is true:** what was checked and how, what was not, and the scope actually tested.
 
 ## What this recipe guarantees (the outcomes)
 
