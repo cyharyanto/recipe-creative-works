@@ -21,9 +21,11 @@ This is an open-source repository under the Apache License 2.0. **Every artifact
 
 ## 2. Ask first
 
+- Offer a quick read-only look at the material first, and ground your recommendation in what you saw.
 - Before changing anything, learn what the person wants: style, how the subject really was (what a file cannot show), constraints, preferences and destination. Each recipe's intake gives prompt starters.
 - Asked "what would you do?", describe the plan and wait.
 - Decisions of taste, selection and publishing belong to the person. Offer a recommendation and a sample.
+- Edits work on the person's own material. Generated or replaced content (for example AI image generation) needs their explicit request and is labelled in the result.
 
 ## 3. Files are safe by construction
 

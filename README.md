@@ -1,5 +1,7 @@
 # Recipes for creative works
 
+*For AI assistants: to use a recipe, open its `SKILL.md` (linked in the table below) and follow it.*
+
 ## What this is, in plain English
 
 This is a small cookbook for AI assistants that help with creative work. Each recipe is a written method that an assistant such as Claude or Codex reads and follows, the way a cook follows a recipe.
@@ -22,6 +24,12 @@ All you need is an AI app that supports **skills** (Claude or Codex, for example
 
 ## How to use it
 
+**Quickest start:** in an assistant that can see your photos, paste:
+
+> Open `recipes/photo-set-editing/skills/photo-set-editing/SKILL.md` in github.com/cyharyanto/recipe-creative-works and follow it.
+
+Installing the skill (below) makes the recipe load by itself next time.
+
 Menus change between app versions, so **read the app's current help page first** (linked below) and follow it if it differs from these steps.
 
 ### With the Claude app
@@ -39,11 +47,12 @@ Good to know: in a Claude chat, the work happens in Claude's online workspace, s
 
 Help page: [Build skills](https://developers.openai.com/codex/skills).
 
-1. Open Codex and start a project on the folder that holds your photos (or on a copy of it).
-2. Ask Codex to install the skill with its built-in installer, for example:
+1. Copy the photos into a new folder and start a project on that folder. Codex changes files only inside its project unless you approve otherwise, so your originals stay out of reach.
+2. Under the message box, set the permissions control to **Ask for approval**, so Codex asks you before going beyond the project (for example to drive Photoshop). See [Sandbox](https://developers.openai.com/codex/sandboxing).
+3. Ask Codex to install the skill with its built-in installer, for example:
    *"$skill-installer install the skill at https://github.com/cyharyanto/recipe-creative-works/tree/main/recipes/photo-set-editing/skills/photo-set-editing"*
    Codex usually picks up new skills automatically; if not, restart it. The **Skills** item in the sidebar shows what is installed.
-3. Say what you want, for example: *"Edit the photos in this folder into a shareable set."* You can also mention the skill directly with `$photo-set-editing`.
+4. Say what you want, for example: *"Edit the photos in this folder into a shareable set."* You can also mention the skill directly with `$photo-set-editing`.
 
 ### Tips for a good result
 

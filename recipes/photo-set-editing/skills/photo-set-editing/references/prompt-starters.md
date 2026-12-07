@@ -2,7 +2,16 @@
 
 Copy, trim and send. The person answers in their own words; you restate the answers as a brief and confirm it before any editing.
 
-## 1. Intake: tell me about these photos
+## 1. Offer a quick look first
+
+```
+Shall I take a quick look at a few of your photos first and give you my recommendation?
+I only view them; nothing is changed. Where are they?
+```
+
+After the look, report in a few lines: the light and key, the devices, noise and focus, standout moments, problems, and the look you recommend. Then send the intake below with your recommendation filled in.
+
+## 2. Intake: tell me about these photos
 
 ```
 Before I touch anything, a few questions so the edit matches what you saw:
@@ -26,7 +35,7 @@ Before I touch anything, a few questions so the edit matches what you saw:
 - "Natural colour, no heavy look. Two phones and a camera; make them match. Instagram 4:5, about 30 photos."
 - "Moody black and white for a band's live set; keep the grain; no faces of audience members."
 
-## 2. Choose the work: what shall we do?
+## 3. Choose the work: what shall we do?
 
 ```
 Here is what a full run looks like: <one-paragraph summary of the worked example>.
@@ -41,7 +50,7 @@ Which of these do you want?
 - Something else: tell me
 ```
 
-## 3. Checkpoint prompts used during the run
+## 4. Checkpoint prompts used during the run
 
 - **Plan:** "Here is what I will do, in order, and what I will not touch. OK to start?"
 - **Samples:** "Here are 5 samples of the look. What should change before I do the rest?"
