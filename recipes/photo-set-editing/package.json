@@ -1,6 +1,6 @@
 {
   "name": "photo-set-editing",
-  "version": "0.2.0",
+  "version": "0.1.0",
   "description": "Turn a set of photos into a consistent, shareable set that tells its story, test-first and without touching the originals.",
   "license": "Apache-2.0",
   "repository": {
