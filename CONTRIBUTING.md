@@ -49,3 +49,4 @@ Read [AGENTS.md](AGENTS.md) first; every recipe follows it. In short, a recipe:
 - [ ] `registry.yaml` and `README.md` updated
 - [ ] No private or identifying material
 - [ ] Pull request opens with a plain-English summary (see AGENTS.md section 8)
+- [ ] No agent or tool attribution in commits, the pull request or the docs (no "generated with" lines or AI co-author trailers)

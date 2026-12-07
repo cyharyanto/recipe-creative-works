@@ -66,6 +66,7 @@ A recipe here is a chef's recipe: the steps are known, but every kitchen, tool v
 - This repository serves technical and non-technical people alike: designers, photographers and other creatives as well as developers. Anything a person will read (README, recipe intros, pull requests, issues, reports to the person) must work for both.
 - Open with a plain-English summary: what it is or what changed, why it matters, and what the reader needs to do, with no jargon, file names or code. Technical detail follows, clearly separated, for those who want it.
 - Explain a necessary technical term in a few words the first time it appears, or link to an explanation. Prefer the reader's words (photos, folders, the app) over the tool's words (paths, flags, APIs).
+- **No agent or tool attribution.** This repository is not a billboard for the assistants that helped write it. Do not add "generated with" lines, co-author trailers naming an AI assistant, badges, or similar credits to commits, pull requests, issues, documentation or outputs. The human contributor is the author. Naming a tool is fine where it is part of the content (for example "tested with Photoshop", or install steps for a particular app).
 
 ## 9. Report what is true
 
