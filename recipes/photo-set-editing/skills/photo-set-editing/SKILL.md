@@ -42,7 +42,7 @@ This skill may be installed on its own, so its rules travel with it. When it is 
 
 Open with this question alone, and wait for the answer: **"Shall I take a quick look at a few photos first and give you my recommendation?"** Ask where the photos are if you do not know.
 
-**The quick look** is read-only. View 6 to 12 frames spread across the set (each device, the darkest and the brightest, people and place), using embedded previews or small renders in a working folder. Report in a few lines what you see (light and key, devices, noise, focus, standout moments, problems) and a recommended look, as a first impression from that sample.
+**The quick look** is read-only. View 6 to 12 frames spread across the set (each device, the darkest and the brightest, people and place), using embedded previews or small renders in a working folder, turned upright by each file's orientation. Report in a few lines what you see (light and key, devices, noise, focus, standout moments, problems) and a recommended look, as a first impression from that sample.
 
 Then ask the intake in one message, using the starter below (more in [references/prompt-starters.md](references/prompt-starters.md)), with your recommendation filled in where the person has no preference. Let the person answer in their own words.
 
