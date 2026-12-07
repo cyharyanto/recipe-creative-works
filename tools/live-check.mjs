@@ -2,9 +2,8 @@
 // default agent on a folder of TEST inputs (never real originals), records the tool calls and the
 // reply, and proves the inputs were not modified.
 //
-// usage: node finds packages next to the script, so copy it to where the library is installed:
-//   npm install --prefix .ci @introspection-ai/recipes && cp scripts/live-check.mjs .ci/
-//   ANTHROPIC_API_KEY=... node .ci/live-check.mjs <recipe dir> <test inputs dir> "<prompt>"
+// usage:  npm ci --prefix tools
+//         ANTHROPIC_API_KEY=... node tools/live-check.mjs <recipe dir> <test inputs dir> "<prompt>"
 //
 // Makes real model calls (costs a little). Never commit the inputs or the transcript if they hold
 // anything personal. Example prompt for photo-set-editing:

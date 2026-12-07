@@ -12,4 +12,5 @@ strips/
 review/
 # Local tooling and build outputs
 .ci/
+tools/node_modules/
 dist/

@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_call:
 
 permissions:
   contents: read
@@ -18,27 +19,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: recipes/*/skills/*/scripts/requirements.txt
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
       - name: Install tools
         run: |
           python -m pip install --upgrade pip
-          for r in recipes/*/skills/*/scripts/requirements.txt; do pip install -r "$r"; done
-          pip install pytest skills-ref
-          npm install --prefix .ci @introspection-ai/recipes
+          pip install pytest skills-ref $(printf -- '-r %s ' recipes/*/skills/*/scripts/requirements.txt)
+          npm ci --prefix tools
       - name: Run all checks
+        env:
+          CHECK_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
         run: scripts/check.sh
-      - name: No agent attribution in this pull request's commits
-        if: github.event_name == 'pull_request'
-        run: |
-          if git log --format=%B "origin/${{ github.base_ref }}..HEAD" \
-             | grep -iE '(generated with \[|co-authored-by:.*(claude|codex|copilot|gpt|gemini|cursor|anthropic|openai))'; then
-            echo "Commits carry agent attribution; see AGENTS.md section 8."; exit 1
-          fi
       - name: Package skills
         run: python scripts/package_skills.py dist
       - uses: actions/upload-artifact@v4
         with:
           name: skill-packages
           path: dist/*.zip
+          retention-days: 7

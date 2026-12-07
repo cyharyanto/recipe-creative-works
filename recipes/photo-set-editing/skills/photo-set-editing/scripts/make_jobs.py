@@ -21,8 +21,8 @@ HEIC directly. Settings precedence: look < device settings < photo settings < cr
 Output names: "NN - <file stem>[ (suffix)]" in story order.
 """
 import argparse, json, os, sys
-
-RAW_EXT = ('.dng', '.cr2', '.cr3', '.nef', '.arw', '.raf', '.rw2', '.orf', '.pef', '.srw', '.3fr', '.iiq', '.x3f')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling helpers, also under python -I
+from common import RAW_EXT
 ASPECTS = {'3:2': 1.5, '4:5': 0.8, '1:1': 1.0, '16:9': 16 / 9}
 
 

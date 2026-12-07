@@ -1,12 +1,31 @@
-"""Shared colour and region helpers for the measurement scripts (measure_whites, compare_regions,
-fit_wb). Keep this file next to them.
+"""Shared helpers for the scripts in this folder: file types, id matching, fonts, colour and regions.
+Keep this file next to the scripts that import it.
 
-Regions are boxes in fractions of the image: [left, top, right, bottom], each 0..1.
+Regions are boxes in fractions of the image: [left, top, right, bottom], 0 <= left < right <= 1 and
+0 <= top < bottom <= 1.
 """
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFont
 
+RAW_EXT = ('.dng', '.cr2', '.cr3', '.nef', '.arw', '.raf', '.rw2', '.orf', '.pef', '.srw', '.3fr', '.iiq', '.x3f')
 RENDER_EXT = ('.jpg', '.jpeg', '.png', '.tif', '.tiff')
+
+
+def match_id(stem, key):
+    """True when a file name without extension is the id, or ends with it after a non-alphanumeric
+    character: "0357" matches "29 - DSC_0357" but not "DSC_10357"."""
+    if not key:
+        return False
+    if stem == key:
+        return True
+    return stem.endswith(key) and len(stem) > len(key) and not stem[-len(key) - 1].isalnum()
+
+
+def load_font(size):
+    try:
+        return ImageFont.truetype('DejaVuSans-Bold.ttf', size)
+    except OSError:
+        return ImageFont.load_default()
 
 
 def srgb_to_lab(rgb):
@@ -28,8 +47,15 @@ def load_rgb(path, max_side=None):
         return np.asarray(im).astype(np.float32) / 255
 
 
+def check_box(box):
+    l, t, r, b = box
+    if not (0 <= l < r <= 1 and 0 <= t < b <= 1):
+        raise ValueError(f'invalid region {box}: need 0 <= left < right <= 1 and 0 <= top < bottom <= 1')
+
+
 def region_lab(rgb, box):
     """Median CIELAB of a region given as [left, top, right, bottom] fractions."""
+    check_box(box)
     h, w = rgb.shape[:2]
     l, t, r, b = box
     x0, y0, x1, y1 = int(l * w), int(t * h), max(int(r * w), int(l * w) + 1), max(int(b * h), int(t * h) + 1)

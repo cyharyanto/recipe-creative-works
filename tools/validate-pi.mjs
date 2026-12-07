@@ -1,7 +1,5 @@
 // Validate recipe packages with the Pi recipes library: resolve each package and select its
-// default agent. Node finds packages next to the script, so copy it to where the library is installed:
-//   npm install --prefix .ci @introspection-ai/recipes
-//   cp scripts/validate-pi.mjs .ci/ && (cd .ci && node validate-pi.mjs ../recipes/*/)
+// default agent.   npm ci --prefix tools && node tools/validate-pi.mjs recipes/*/
 // Makes no model calls and needs no credentials.
 import { resolveRecipe } from "@introspection-ai/recipes";
 import path from "node:path";

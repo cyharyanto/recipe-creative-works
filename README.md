@@ -74,7 +74,7 @@ recipes/<recipe>/                 # a recipe: also a Pi recipe package (pi.recip
 .agents/skills/<skill> -> recipes/<recipe>/skills/<skill>
 ```
 
-`scripts/sync-harness-links.sh` regenerates the links; `--check` reports problems without changing anything. `scripts/check.sh` runs every check (links, skill and package validation, unit tests, hygiene); CI runs it on every pull request. See [docs/testing-a-recipe.md](docs/testing-a-recipe.md).
+`scripts/sync-harness-links.sh` regenerates the links; `--check` reports problems without changing anything. `scripts/check.sh` runs every check (links, skill and package validation, unit tests, hygiene); CI runs it on every pull request. Repository tools that need Node (Pi validation, the live check) live in `tools/`. See [docs/testing-a-recipe.md](docs/testing-a-recipe.md).
 
 ### Harnesses
 

@@ -14,9 +14,10 @@ photo listed, so you can then delete rejects, set aspects and crops, and fill pe
 import argparse, json, os, sys
 from collections import Counter
 import exifread
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling helpers, also under python -I
+from common import RAW_EXT
 
-PHOTO_EXT = ('.dng', '.cr2', '.cr3', '.nef', '.arw', '.raf', '.rw2', '.orf', '.pef', '.srw',
-             '.jpg', '.jpeg', '.tif', '.tiff', '.heic')
+PHOTO_EXT = RAW_EXT + ('.jpg', '.jpeg', '.tif', '.tiff', '.heic')
 
 ap = argparse.ArgumentParser()
 ap.add_argument('photo_dir'); ap.add_argument('project_json')

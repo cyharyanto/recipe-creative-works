@@ -2,13 +2,13 @@ import json
 import numpy as np
 import pytest
 from PIL import Image
-import colour
+import common
 import fit_wb
 from conftest import run
 
 
 def lab_to_srgb(lab):
-    """Inverse of colour.srgb_to_lab, for building synthetic test images."""
+    """Inverse of common.srgb_to_lab, for building synthetic test images."""
     L, a, b = lab
     fy = (L + 16) / 116; fx = fy + a / 500; fz = fy - b / 200
     f = np.array([fx, fy, fz])
@@ -20,9 +20,9 @@ def lab_to_srgb(lab):
 
 
 def test_lab_of_reference_colours():
-    assert colour.srgb_to_lab([1, 1, 1]) == pytest.approx([100, 0, 0], abs=0.1)
-    assert colour.srgb_to_lab([0, 0, 0]) == pytest.approx([0, 0, 0], abs=0.1)
-    assert colour.delta_e([50, 0, 0], [50, 3, 4]) == pytest.approx(5.0)
+    assert common.srgb_to_lab([1, 1, 1]) == pytest.approx([100, 0, 0], abs=0.1)
+    assert common.srgb_to_lab([0, 0, 0]) == pytest.approx([0, 0, 0], abs=0.1)
+    assert common.delta_e([50, 0, 0], [50, 3, 4]) == pytest.approx(5.0)
 
 
 def two_patch_image(lab_left, lab_right, size=(80, 40)):

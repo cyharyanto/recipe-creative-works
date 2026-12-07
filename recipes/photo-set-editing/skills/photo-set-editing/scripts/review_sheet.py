@@ -11,15 +11,14 @@ Writes OUT_DIR/review_NN.jpg (3 frames per sheet) and prints the scores.
 """
 import os, sys
 import numpy as np, cv2
-from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling helpers, also under python -I
+from PIL import Image, ImageDraw
+from common import RENDER_EXT, load_font
 
 src, out = sys.argv[1:3]
 os.makedirs(out, exist_ok=True)
-try:
-    font = ImageFont.truetype('DejaVuSans-Bold.ttf', 22)
-except OSError:
-    font = ImageFont.load_default()
-names = sorted(n for n in os.listdir(src) if n.lower().endswith(('.jpg', '.jpeg', '.png', '.tif', '.tiff')))
+font = load_font(22)
+names = sorted(n for n in os.listdir(src) if n.lower().endswith(RENDER_EXT))
 RH, FW, CW, per = 620, 930, 620, 3
 for s in range(0, len(names), per):
     sheet = Image.new('RGB', (FW + CW + 20, per * (RH + 34)), (30, 30, 30)); d = ImageDraw.Draw(sheet)

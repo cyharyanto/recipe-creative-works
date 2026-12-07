@@ -18,7 +18,7 @@ Helpers used in the worked example. They are examples of mechanisms, not require
 | `fit_wb.py` | O2 matching devices, measured | Fits how Temperature and Tint move colour, solves for the match |
 | `compare_regions.py` | O2 matching devices, verified | Colour difference (dE) on the same objects in two images |
 | `face_crops.py` | O3 subject sharp at viewing size | 1:1 crops from the sharing-size files |
-| `colour.py` | Shared by the measurement scripts | Keep the scripts folder together |
+| `common.py` | Shared by the other scripts | File types, id matching, fonts, colour and regions: keep the scripts folder together |
 
 ## Requirements
 

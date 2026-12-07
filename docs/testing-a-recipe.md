@@ -18,16 +18,16 @@ It checks:
 | Agent Skills spec | Each `SKILL.md` follows the standard that Claude, Codex and others read (`skills-ref` validator) |
 | Pi recipe packages | Each recipe package resolves and its default agent loads (Pi recipes library; no model calls) |
 | Unit tests | Each recipe's `tests/` folder passes |
-| Hygiene | No photos or RAW files committed, no personal home paths, no agent attribution |
+| Hygiene | No photo, RAW, sidecar or Photoshop files committed, no personal home paths, no agent attribution in files or commit messages |
 
 Setup once (in a virtual environment):
 
 ```bash
 pip install pytest skills-ref -r recipes/<recipe>/skills/<skill>/scripts/requirements.txt
-npm install --prefix .ci @introspection-ai/recipes     # optional locally; CI always runs it
+npm ci --prefix tools     # Pi recipe check; optional locally, CI always runs it
 ```
 
-The same script runs in CI on every pull request and on `main`, so "passes locally" and "passes in CI" mean the same thing.
+The same script runs in CI on every pull request and on `main`, so "passes locally" and "passes in CI" mean the same thing. CI also sets `CHECK_BASE` so the commit messages of the pull request are checked for agent attribution; you can do the same locally with `CHECK_BASE=origin/main scripts/check.sh`.
 
 ## 2. Unit tests for helper scripts
 
@@ -46,8 +46,8 @@ When a helper is rewritten or generalised, run old and new on the same input and
 Run one realistic request through the recipe's agent on **test inputs** (synthetic images, never real originals) and check the behaviour:
 
 ```bash
-npm install --prefix .ci @introspection-ai/recipes && cp scripts/live-check.mjs .ci/
-ANTHROPIC_API_KEY=... node .ci/live-check.mjs recipes/<recipe> <test-inputs-folder> "<a request a person would type>"
+npm ci --prefix tools
+ANTHROPIC_API_KEY=... node tools/live-check.mjs recipes/<recipe> <test-inputs-folder> "<a request a person would type>"
 ```
 
 The script prints the agent's tool calls and reply, and fingerprints the inputs before and after. For `photo-set-editing`, a pass looks like this: it reads the skill, fingerprints the photos before anything else, asks the intake questions, asks before installing anything, and changes nothing in the photos folder. Note what you saw in the pull request. This makes real model calls, so it is run by hand, not in CI.
@@ -62,4 +62,4 @@ For steps that drive real applications (for example Photoshop), run the chain on
 python scripts/package_skills.py dist
 ```
 
-builds one ZIP per skill with the skill folder at the top level, ready to upload to an app. CI builds them on every pull request (as a downloadable artifact), and pushing a version tag (for example `v0.2.0`) publishes them as a release.
+builds one ZIP per skill with the skill folder at the top level, ready to upload to an app. CI builds them on every pull request (as a downloadable artifact). Pushing a version tag such as `v0.2.0` from `main` runs the full checks and, only if they pass, publishes the ZIPs as a release.

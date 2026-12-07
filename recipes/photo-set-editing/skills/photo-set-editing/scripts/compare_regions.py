@@ -11,7 +11,7 @@ As a rough guide, dE below about 2 to 3 is hard to see side by side.
 import os, json, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling helpers, also under python -I
-from colour import delta_e, load_rgb, region_lab
+from common import delta_e, load_rgb, region_lab
 
 
 def compare(ref_path, other_path, regions):

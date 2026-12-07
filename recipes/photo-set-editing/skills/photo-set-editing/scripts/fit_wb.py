@@ -18,7 +18,7 @@ colour, to fix separately (for example with small hue adjustments), not by movin
 import os, argparse, json, re, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling helpers, also under python -I
-from colour import load_rgb, region_lab
+from common import load_rgb, region_lab
 
 
 def parse_setting(name, key):
@@ -30,7 +30,12 @@ def parse_setting(name, key):
 
 def fit(reference, regions, probes, use=None):
     """reference: RGB array; probes: list of (temperature, tint, RGB array). Returns dict."""
+    unknown = sorted(set(use or []) - set(regions))
+    if unknown:
+        raise ValueError(f'unknown region name(s): {", ".join(unknown)}')
     names = [n for n in regions if not use or n in use]
+    if not names:
+        raise ValueError('no regions to fit')
     if len(probes) < 3:
         raise ValueError('need at least 3 probe renders')
     X = np.array([[1.0, t, n] for t, n, _ in probes])
@@ -63,7 +68,8 @@ def main():
     with open(a.regions) as f:
         regions = json.load(f)
     try:
-        probes = [(parse_setting(p, 'Temperature'), parse_setting(p, 'Tint'), load_rgb(p)) for p in a.probes]
+        probes = [(parse_setting(os.path.basename(p), 'Temperature'), parse_setting(os.path.basename(p), 'Tint'), load_rgb(p))
+                  for p in a.probes]
         r = fit(load_rgb(a.reference), regions, probes, a.use)
     except ValueError as e:
         sys.exit(str(e))

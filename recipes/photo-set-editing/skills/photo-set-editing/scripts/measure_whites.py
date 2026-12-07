@@ -12,7 +12,7 @@ as it is. Numbers bring a set close; the final match is judged by eye.
 import sys, argparse, os
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling helpers, also under python -I
-from colour import RENDER_EXT, load_rgb, srgb_to_lab
+from common import RENDER_EXT, load_rgb, srgb_to_lab
 
 
 def whites(path):
