@@ -1,0 +1,42 @@
+# Contributing
+
+Pull requests and forks are welcome: a new recipe, a worked example for another tool, a correction, a note from your own test kitchen. If you would rather keep a variant of your own, fork freely.
+
+## License
+
+This repository is licensed under the [Apache License 2.0](LICENSE). By submitting a contribution you agree that it is licensed under the same terms (Apache-2.0, section 5), and that you have the right to submit it.
+
+## What a recipe must do
+
+Read [AGENTS.md](AGENTS.md) first; every recipe follows it. In short, a recipe:
+
+1. **States outcomes, not tools.** Each outcome says what must hold; tools and brands appear only as examples of one way to meet it, and the effect must be testable whatever tool is used.
+2. **Starts with intake.** It asks the person what they want (style, the reality behind the material that a file cannot show, constraints, preferences, destination) with a prompt starter, then shows a worked example, then asks what work they want, with a second prompt starter.
+3. **Tastes before it cooks.** It reads the manual for the tools it relies on, tests the whole chain on a small representative portion of copies, and shows samples before any batch. It explains how to do trial and error on its own subject.
+4. **Keeps files safe by construction.** Sources are never modified (proven, for example with fingerprints); outputs never overwrite earlier versions; nothing is deleted without consent.
+5. **Has checkpoints** where the person decides: plan, samples, selection, versions, clean-up.
+6. **Reports honestly**, including the exact scope it was tested on.
+
+## Layout and links
+
+- One canonical home per file. A recipe lives in `recipes/<recipe>/` (a Pi recipe package) with its method in `recipes/<recipe>/skills/<skill>/SKILL.md` (an Agent Skill: `name` in lowercase-hyphen form matching the folder, a `description` that says what it does and when to use it, under about 500 lines; details go in `references/`).
+- Do not copy a skill into a harness folder. Run `scripts/sync-harness-links.sh` to create the links, and `scripts/sync-harness-links.sh --check` before you open a pull request.
+- Add your recipe to [registry.yaml](registry.yaml) and the table in [README.md](README.md).
+
+## Privacy and consent
+
+- Never commit material from someone else's private project: no photos or recordings of people without their consent, no names, places, event details, file paths, account names or device serial numbers.
+- Describe worked examples in generic terms; use synthetic or consented examples.
+- Strip identifying metadata from any example file you add.
+
+## Checklist for a pull request
+
+- [ ] Outcomes stated; tools only as examples
+- [ ] Intake prompt starter, worked example, then a "what work" prompt starter
+- [ ] Test-first steps, including how to trial and error
+- [ ] File safety: originals untouched (and how it is proven), new folder per version, no deletion without consent
+- [ ] Tested scope stated (operating system, application versions); untested parts marked as such
+- [ ] Scripts run on a small sample; no hard-coded personal paths
+- [ ] `scripts/sync-harness-links.sh --check` passes
+- [ ] `registry.yaml` and `README.md` updated
+- [ ] No private or identifying material

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+# local project files that may contain private paths or names
+project.json
+!**/assets/project.example.json

@@ -1,0 +1,7 @@
+name: agent
+description: Edit a set of photos into a consistent, shareable set that tells its story, test-first, without touching the originals.
+ai:
+  model: anthropic/claude-opus-5-5
+  thinking_level: high
+tools: [read, write, bash]
+skills: [photo-set-editing]

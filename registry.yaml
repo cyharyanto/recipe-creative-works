@@ -1,0 +1,13 @@
+# Index of recipes. One entry per recipe; path points at the recipe's main SKILL.md.
+- title: Photo set editing, test-first
+  description: Turn a set of photos (RAW or not) into a consistent, shareable set that tells
+    its story, without touching the originals. Intake first, test kitchen before any batch,
+    consistency by measurement then by eye, story pass at viewing size. Worked example with
+    two cameras through Photoshop and Camera Raw.
+  path: recipes/photo-set-editing/skills/photo-set-editing/SKILL.md
+  recipe: recipes/photo-set-editing
+  date: '2026-12-07'
+  categories:
+  - Photography
+  - Colour and consistency
+  tested_on: Windows 11, Adobe Photoshop 2027, Camera Raw 19, driven from WSL

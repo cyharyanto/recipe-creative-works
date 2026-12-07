@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Prove that source files are untouched: create a SHA-256 manifest before work, verify it after.
+
+usage:
+  fingerprint.py create SOURCE_DIR MANIFEST     # run before any work; keep MANIFEST outside SOURCE_DIR
+  fingerprint.py verify SOURCE_DIR MANIFEST     # exit 0 only if every file matches and none was added
+
+Reads files only. Never writes inside SOURCE_DIR.
+"""
+import hashlib, os, sys
+
+
+def digest(path, chunk=1 << 20):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(chunk), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def files(src):
+    return sorted(n for n in os.listdir(src) if os.path.isfile(os.path.join(src, n)))
+
+
+def main():
+    if len(sys.argv) != 4 or sys.argv[1] not in ('create', 'verify'):
+        sys.exit(__doc__)
+    mode, src, manifest = sys.argv[1:]
+    if os.path.abspath(manifest).startswith(os.path.abspath(src) + os.sep):
+        sys.exit('refusing: keep the manifest outside the source folder')
+    if mode == 'create':
+        if os.path.exists(manifest):
+            sys.exit(f'refusing to overwrite existing manifest {manifest}')
+        with open(manifest, 'w') as m:
+            for n in files(src):
+                m.write(f'{digest(os.path.join(src, n))}  {n}\n')
+        print(f'fingerprinted {len(files(src))} files -> {manifest}')
+        return
+    expected = dict(reversed(line.rstrip('\n').split('  ', 1)) for line in open(manifest) if line.strip())
+    present = set(files(src))
+    changed = [n for n, h in expected.items() if n in present and digest(os.path.join(src, n)) != h]
+    missing = sorted(set(expected) - present)
+    added = sorted(present - set(expected))
+    for label, items in (('CHANGED', changed), ('MISSING', missing), ('ADDED', added)):
+        for n in items:
+            print(f'{label}: {n}')
+    ok = not (changed or missing or added)
+    print(f"{'OK' if ok else 'FAIL'}: {len(expected)} in manifest, {len(changed)} changed, "
+          f'{len(missing)} missing, {len(added)} added')
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == '__main__':
+    main()

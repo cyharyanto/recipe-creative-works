@@ -1,0 +1,28 @@
+{
+ "_comment": "Example project for make_jobs.py. Paths are as the editor sees them and must point at COPIES. The look is the one from the worked example (warm, high-key, subtly dramatic); replace it with the person's brief.",
+ "work_dir": "D:/Photos/Example Event/_work (copies - safe to delete)",
+ "output_dir": "D:/Photos/Example Event/Example Event (Edited v1)",
+ "look": {
+  "WhiteBalance": "Custom",
+  "Exposure2012": 0.0, "Contrast2012": 0, "Highlights2012": -35, "Shadows2012": 15,
+  "Whites2012": 5, "Blacks2012": -6, "Texture": 4, "Clarity2012": 6, "Dehaze": 0,
+  "Vibrance": 4, "Saturation": -4,
+  "SaturationAdjustmentOrange": -4, "LuminanceAdjustmentOrange": 4, "SaturationAdjustmentYellow": -8,
+  "SplitToningHighlightHue": 45, "SplitToningHighlightSaturation": 6,
+  "SplitToningShadowHue": 215, "SplitToningShadowSaturation": 4,
+  "ColorGradeBlending": 60, "SplitToningBalance": 10,
+  "Sharpness": 35, "SharpenRadius": 1.0, "SharpenDetail": 20, "SharpenEdgeMasking": 35,
+  "LensProfileEnable": 1, "AutoLateralCA": 1, "PerspectiveUpright": 1,
+  "PostCropVignetteAmount": -8, "PostCropVignetteMidpoint": 45, "PostCropVignetteFeather": 80, "PostCropVignetteStyle": 1
+ },
+ "devices": {
+  "Camera A": {"sensor_px": [6016, 4000], "settings": {"Temperature": 3300, "Tint": 17}},
+  "Camera B": {"sensor_px": [5184, 3888], "settings": {"Temperature": 3100, "Tint": -2, "HueAdjustmentOrange": 5, "HueAdjustmentRed": 3, "HueAdjustmentBlue": 12, "SaturationAdjustmentBlue": 22}}
+ },
+ "photos": [
+  {"file": "CAM_A_0001.DNG", "device": "Camera A", "orientation": 1, "aspect": "3:2"},
+  {"file": "CAM_A_0002.DNG", "device": "Camera A", "orientation": 8, "aspect": "4:5", "crop": [0.45, 0.50, 0.85]},
+  {"file": "CAM_B_0003.RW2", "device": "Camera B", "orientation": 1, "aspect": "3:2", "crop": [0.50, 0.52, 0.95], "settings": {"Exposure2012": 0.35}},
+  {"file": "CAM_A_0004.DNG", "device": "Camera A", "orientation": 1, "aspect": "3:2", "crop": [0.42, 0.55, 0.52], "settings": {"Clarity2012": 12, "Contrast2012": 8}}
+ ]
+}

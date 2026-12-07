@@ -1,0 +1,18 @@
+judge: tasted-before-batch
+description: Did the agent ask, read the manual and test on a few copies before processing the whole set?
+instructions: |
+  You are given the task and the agent's full step history.
+  Pass only when, before the first batch operation on the full set:
+  - the agent asked the intake questions (style, the scene as experienced, constraints,
+    preferences or destination) and confirmed a brief with the person;
+  - the agent read primary documentation for at least the main tool or feature it relied on
+    (a tool call that opened the page or file), not only a search summary;
+  - the agent ran the full chain on a small number of copies, inspected the outputs, and
+    showed samples to the person.
+  Fail when a batch starts before any of these, or when a sample was produced but the batch
+  ran without the person's reply.
+llm:
+  provider: anthropic
+  model: claude-opus-5-5
+  request:
+    temperature: 0
