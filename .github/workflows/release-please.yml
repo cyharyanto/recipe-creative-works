@@ -5,9 +5,9 @@ name: release
 # changelogs. Merging that pull request tags each released recipe and publishes a release with
 # one ready-to-upload ZIP per skill.
 #
-# Token: secrets.RELEASE_PLEASE_TOKEN (a fine-grained token for this repository: contents and
-# pull requests, read and write) lets the checks run on the release pull request. Without it the
-# built-in token is used, and the release pull request gets no checks.
+# Token: secrets.RELEASE_PLEASE_TOKEN (a fine-grained token for this repository with read and
+# write access to contents, pull requests and issues) lets the checks run on the release pull
+# request. Without it the built-in token is used, and the release pull request gets no checks.
 on:
   push:
     branches: [main]
