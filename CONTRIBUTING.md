@@ -32,6 +32,15 @@ Read [AGENTS.md](AGENTS.md) first; every recipe follows it. In short, a recipe:
 - Do not copy a skill into a harness folder. Run `scripts/sync-harness-links.sh` to create the links, and `scripts/sync-harness-links.sh --check` before you open a pull request.
 - Add your recipe to [registry.yaml](registry.yaml) and the table in [README.md](README.md).
 
+## Pull request description
+
+Use the template that opens with every pull request ([.github/pull_request_template.md](.github/pull_request_template.md)). Keep the top short and readable for everyone; put the rest in the collapsible section:
+
+1. **Summary**: plain English, a few sentences.
+2. **What changes**: a sentence, or a table of Scope | Before | After | Reason when there are several changes.
+3. **Verification & review**: how it was tested and what the self-review found, fixed and skipped.
+4. **Details for future work** (collapsed): technical notes, commands and results, skipped findings with reasons, untested scope, follow-ups, and the squash commit's diff summary.
+
 ## Merging
 
 Pull requests are merged with **squash merge**: one commit per pull request on `main`.
@@ -57,7 +66,7 @@ Pull requests are merged with **squash merge**: one commit per pull request on `
 - [ ] `scripts/sync-harness-links.sh --check` passes
 - [ ] `registry.yaml` and `README.md` updated
 - [ ] No private or identifying material
-- [ ] Pull request opens with a plain-English summary (see AGENTS.md section 8)
+- [ ] Pull request follows the template: Summary, What changes, Verification & review, then collapsed details (see AGENTS.md section 8)
 - [ ] Diff summary ready for the squash commit's extended description
 - [ ] Self-review done before opening the pull request: a correctness review and a simplification review, run as a dry run first, real findings fixed and re-tested; the pull request says what was found, fixed and skipped (see AGENTS.md section 9)
 - [ ] No agent or tool attribution in commits, the pull request or the docs (no "generated with" lines or AI co-author trailers)
