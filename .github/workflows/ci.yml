@@ -13,9 +13,14 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      # This repository uses SHA-256 object IDs, which actions/checkout does not support yet
+      # (actions/checkout#1843). Plain git does: clone, then check out the exact ref being tested.
+      - name: Check out
+        run: |
+          git clone --quiet --no-checkout "https://github.com/${{ github.repository }}.git" .
+          git fetch --quiet origin "${{ github.ref }}"
+          git checkout --quiet --detach FETCH_HEAD
+          echo "object format: $(git rev-parse --show-object-format), commit: $(git rev-parse HEAD)"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
