@@ -35,8 +35,8 @@ Everything you submit is public and permanent (see "Everything here is public" i
 ## Pull requests and releases
 
 - Fill in the template ([.github/pull_request_template.md](.github/pull_request_template.md)) in your own voice.
-- Pull requests are squash-merged; the extended description is the diff summary from the template.
-- A version tag (for example `v0.2.0`) on `main` runs the checks and publishes one ready-to-upload ZIP per skill.
+- Title the pull request as a Conventional Commit, for example `feat(photo-set-editing): look first` or `fix: …`. Pull requests are squash-merged, so the title becomes the commit on `main`.
+- Release Please turns those titles into versions and changelogs in a release pull request. Merging it publishes each released recipe with one ready-to-upload ZIP per skill.
 
 ## Checklist
 

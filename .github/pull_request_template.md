@@ -1,3 +1,5 @@
+<!-- Title: a Conventional Commit, for example "feat(photo-set-editing): look first" or "fix: …" (AGENTS.md section 9). -->
+
 ## Summary
 
 <!-- 2 to 5 sentences in plain English, in your own voice as the author: what this changes, why it matters, and what reviewers need to do. No jargon, file names or code. -->
@@ -23,12 +25,5 @@
 <!-- Everything a future contributor or agent may need, kept out of the way of a quick read:
      technical notes, commands run and their results, findings skipped with reasons,
      untested scope, follow-ups. -->
-
-### Squash commit description (diff summary)
-
-<!-- Paste this as the extended description when squash-merging. Group by area; name the files or folders touched. No agent attribution. -->
-
-```
-```
 
 </details>

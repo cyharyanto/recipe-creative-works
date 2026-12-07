@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "f9aa5b80e5b3129390c2e55a7d47aa49bc655c4ddac3214143beba81d7d445f7",
+  "include-component-in-tag": true,
+  "packages": {
+    "recipes/photo-set-editing": {
+      "release-type": "node",
+      "component": "photo-set-editing",
+      "extra-files": [
+        { "type": "generic", "path": "skills/photo-set-editing/SKILL.md" }
+      ]
+    }
+  }
+}
