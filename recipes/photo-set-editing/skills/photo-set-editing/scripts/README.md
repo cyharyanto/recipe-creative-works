@@ -1,11 +1,11 @@
 # Scripts for the worked example
 
-Helpers used in the worked example. They are examples of mechanisms, not requirements: use them, adapt them, or replace them with your own tools. **Test each on 2 to 4 copies before a batch.**
+Helpers used in the worked example. They are example mechanisms: use them, adapt them, or replace them with your own tools. **Test each on 2 to 4 copies before a batch.**
 
 | Script | Outcome it serves | Notes |
 |---|---|---|
 | `fingerprint.py` | O1 originals untouched, provably | `create` before work, `verify` at the end; manifest kept outside the source folder |
-| `inventory.py` | Inventory from metadata, not file names | Writes a starter `project.json` (refuses to overwrite) |
+| `inventory.py` | Inventory from metadata | Writes a starter `project.json` (refuses to overwrite) |
 | `make_jobs.py` | Repeatable per-photo settings | Look < device < photo settings < crop; crops given on the upright image and mapped to sensor space |
 | `photoshop/xmpset.jsx`, `photoshop/batch.jsx`, `photoshop/run_example.jsx` | Rendering through Photoshop + Camera Raw | Writes settings into the **copies**, renders full resolution and 2560 px JPEGs, applies a luminance-only curve |
 | `measure_whites.py` | O2 consistency, measured | Whites in CIELAB per frame and the set's spread |

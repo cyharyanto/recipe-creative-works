@@ -7,12 +7,12 @@ This is a small cookbook for AI assistants that help with creative work. Each re
 The first recipe edits a set of photos, for example from an event, into a consistent set you can share. What makes it different from "just ask the AI to edit my photos":
 
 - **It asks you first.** What style you want, what the place and the light were really like (things a camera can get wrong), what matters most, and where the photos will be shown.
-- **It never touches your originals.** It works on copies, and proves at the end that your originals are unchanged.
+- **It keeps your originals untouched.** It works on copies and proves at the end that your originals are unchanged.
 - **It tastes before it cooks.** It tries a few photos first, shows you samples, and only edits the rest after you approve.
-- **It keeps you in charge.** You see the selection, the look and each new version side by side. New versions go to new folders, and nothing is deleted unless you say so.
-- **It explains what it checked** and what it did not.
+- **It keeps you in charge.** You see the selection, the look and each new version side by side. New versions go to new folders, and it deletes only when you say so.
+- **It reports what it checked** and what it left unchecked.
 
-You don't need to know how to code. You need an AI app that supports **skills** (Claude or Codex, for example), and, for editing on your own computer, the app's mode that can work with your files.
+All you need is an AI app that supports **skills** (Claude or Codex, for example), and, for editing on your own computer, the app's mode that can work with your files.
 
 ## Recipes
 
@@ -49,13 +49,13 @@ Help page: [Build skills](https://developers.openai.com/codex/skills).
 
 - Answer the intake questions in your own words; the more you say about how the scene really looked, the better the result.
 - Look at the samples on the screen or device your audience will use.
-- Keep your originals backed up anyway. The recipe never changes them, but a backup is good practice.
+- Keep a backup of your originals, as always.
 
 ## For technical users
 
 ### Layout
 
-One canonical layout; every harness reaches it through links, never copies.
+One canonical layout; every harness reaches it through links.
 
 ```
 AGENTS.md                         # the working discipline (canonical)
@@ -92,11 +92,11 @@ Skill locations change between versions; check your harness's current documentat
 ## Safety
 
 - A recipe can contain scripts. Read a recipe before running it, as you would any script.
-- The recipes never modify source files and never delete without consent; if an assistant tries, stop it and open an issue.
+- The recipes keep source files untouched and delete only with consent. If an assistant does otherwise, stop it and open an issue.
 
 ## Contributing
 
-Pull requests and forks are welcome. **High priority:** recipes and worked examples that run in a **native Windows** or **macOS** environment (without WSL), for example driving Photoshop on macOS, or using other editors such as Lightroom Classic, Capture One, Affinity Photo or darktable. Test reports from other setups are valuable too. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Pull requests and forks are welcome. **High priority:** native Windows and macOS versions of existing worked examples, worked examples with other tools, and test reports from your setup. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

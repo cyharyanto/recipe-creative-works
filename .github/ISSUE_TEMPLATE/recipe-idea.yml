@@ -6,7 +6,7 @@ body:
     id: outcome
     attributes:
       label: What should the result be?
-      description: Describe the outcome in plain words, not the tool (for example "a consistent set of product photos on white").
+      description: Describe the outcome in plain words (for example "a consistent set of product photos on white").
     validations:
       required: true
   - type: textarea
