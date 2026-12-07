@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Needs file access and a shell. Needs an editor the agent can drive (for example Adobe Photoshop with Camera Raw through scripting) or a RAW/image library (for example rawpy, libvips, darktable-cli). Worked example tested only on Windows 11 with Photoshop 2027 and Camera Raw 19, driven from WSL.
 metadata:
   repository: "https://github.com/cyharyanto/recipe-creative-works"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Photo set editing: a test-first recipe
@@ -18,13 +18,14 @@ metadata:
 
 This skill may be installed on its own, so its rules travel with it. When it is used from its repository, the full discipline in `AGENTS.md` at the repository root also applies.
 
-1. **Originals stay untouched.** Fingerprint them before work, work on labelled copies, verify the fingerprints at the end and report the result.
-2. **Ask before you edit.** Run the intake below and confirm a brief first. When asked "what would you do", describe the plan and wait.
-3. **Taste before you cook.** Read the manual for the tools you rely on (open the page behind any search summary); test the whole chain on 2 to 4 representative copies; show samples and wait for approval before any batch. Trial and error means: predict, change one thing, compare with the previous result, and find out why when surprised.
-4. **Measure to get close, judge by eye to finish,** at the size people will view the result.
-5. **Each version goes to a new folder, and deleting needs consent.** Rejects are set aside, labelled.
-6. **Shared deliverables carry only the metadata the person chooses to share**; verify the image data is unchanged. Publishing or sharing anything is the person's decision.
-7. **Report what is true:** what was checked and how, what was left unchecked, and the scope actually tested.
+1. **Originals stay untouched.** Work in a folder of copies, with the originals outside anything you write to (in an app with a project folder, the project is the copies folder). Fingerprint the originals before work, verify the fingerprints at the end and report the result.
+2. **The photos stay a true record.** Edit the captured pixels: light, colour, crop, noise. Generated or repainted content (for example AI image generation, generative fill, sky replacement) needs the person's explicit request and is labelled in the result.
+3. **Look, then ask, before you edit.** Offer a quick read-only look at a sample and a recommendation, then run the intake and confirm a brief. When asked "what would you do", describe the plan and wait.
+4. **Taste before you cook.** Read the manual for the tools you rely on (open the page behind any search summary); test the whole chain on 2 to 4 representative copies; show samples and wait for approval before any batch. Trial and error means: predict, change one thing, compare with the previous result, and find out why when surprised.
+5. **Measure to get close, judge by eye to finish,** at the size people will view the result.
+6. **Each version goes to a new folder, and deleting needs consent.** Rejects are set aside, labelled.
+7. **Shared deliverables carry only the metadata the person chooses to share**; verify the image data is unchanged. Publishing or sharing anything is the person's decision.
+8. **Report what is true:** what was checked and how, what was left unchecked, and the scope actually tested.
 
 ## What this recipe guarantees (the outcomes)
 
@@ -37,9 +38,13 @@ This skill may be installed on its own, so its rules travel with it. When it is 
 | O5 | The result is shareable and private | A standard aspect ratio and size for the destination; identifying metadata removed with the image data verified unchanged |
 | O6 | The person stays in control | Checkpoints: plan, samples, side-by-side review, export to a new folder, no deletion without consent |
 
-## Step 1. Ask the cook's questions (intake)
+## Step 1. Look, then ask (intake)
 
-Ask first, before opening any editor: one message, using the starter below (more in [references/prompt-starters.md](references/prompt-starters.md)). Let the person answer in their own words; fill gaps with a recommendation they can accept or change.
+Open with this question alone, and wait for the answer: **"Shall I take a quick look at a few photos first and give you my recommendation?"** Ask where the photos are if you do not know.
+
+**The quick look** is read-only. View 6 to 12 frames spread across the set (each device, the darkest and the brightest, people and place), using embedded previews or small renders in a working folder. Report in a few lines what you see (light and key, devices, noise, focus, standout moments, problems) and a recommended look, as a first impression from that sample.
+
+Then ask the intake in one message, using the starter below (more in [references/prompt-starters.md](references/prompt-starters.md)), with your recommendation filled in where the person has no preference. Let the person answer in their own words.
 
 > **Prompt starter: tell me about these photos**
 > - **Style:** how should they feel? (for example: warm and quietly dramatic; bright and airy; true-to-life; film-like; black and white)
