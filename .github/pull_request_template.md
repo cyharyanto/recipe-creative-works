@@ -1,6 +1,6 @@
 ## Summary
 
-<!-- 2 to 5 sentences in plain English: what this changes, why it matters, and what the reader needs to do. No jargon, file names or code. -->
+<!-- 2 to 5 sentences in plain English, in your own voice as the author: what this changes, why it matters, and what reviewers need to do. No jargon, file names or code. -->
 
 ## What changes
 

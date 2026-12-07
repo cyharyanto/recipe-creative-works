@@ -7,12 +7,12 @@ This is a small cookbook for AI assistants that help with creative work. Each re
 The first recipe edits a set of photos, for example from an event, into a consistent set you can share. What makes it different from "just ask the AI to edit my photos":
 
 - **It asks you first.** What style you want, what the place and the light were really like (things a camera can get wrong), what matters most, and where the photos will be shown.
-- **It never touches your originals.** It works on copies, and proves at the end that your originals are unchanged.
+- **It keeps your originals untouched.** It works on copies and proves at the end that your originals are unchanged.
 - **It tastes before it cooks.** It tries a few photos first, shows you samples, and only edits the rest after you approve.
-- **It keeps you in charge.** You see the selection, the look and each new version side by side. New versions go to new folders, and nothing is deleted unless you say so.
-- **It explains what it checked** and what it did not.
+- **It keeps you in charge.** You see the selection, the look and each new version side by side. New versions go to new folders, and it deletes only when you say so.
+- **It reports what it checked** and what it left unchecked.
 
-You don't need to know how to code. You need an AI app that supports **skills** (Claude or Codex, for example), and, for editing on your own computer, the app's mode that can work with your files.
+All you need is an AI app that supports **skills** (Claude or Codex, for example), and, for editing on your own computer, the app's mode that can work with your files.
 
 ## Recipes
 
@@ -29,7 +29,7 @@ Menus change between app versions, so **read the app's current help page first**
 Help page: [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
 1. Turn on **Code execution and file creation** (in the newer layout: **Create and edit files**) under **Settings > Capabilities**. On Team and Enterprise plans, an owner may need to allow skills first.
-2. Get the skill folder: on this page click **Code > Download ZIP**, unzip it, and find the folder `recipes/photo-set-editing/skills/photo-set-editing`. Compress **that folder** into a ZIP (the ZIP must contain the folder, not just the files inside it).
+2. Get the skill as a ZIP: open this repository's **Releases** page and download `photo-set-editing.zip` from the latest release. (No release yet? Click **Code > Download ZIP**, unzip it, find the folder `recipes/photo-set-editing/skills/photo-set-editing`, and compress **that folder** into a ZIP: the ZIP must contain the folder, not just the files inside it.)
 3. Go to **Customize > Skills**, click **+**, then **Create skill > Upload a skill**, and choose your ZIP. Make sure it is switched on.
 4. Start a chat and say what you want, for example: *"Can you edit my event photos into shareable JPEGs?"* The recipe starts by asking its questions.
 
@@ -49,13 +49,13 @@ Help page: [Build skills](https://developers.openai.com/codex/skills).
 
 - Answer the intake questions in your own words; the more you say about how the scene really looked, the better the result.
 - Look at the samples on the screen or device your audience will use.
-- Keep your originals backed up anyway. The recipe never changes them, but a backup is good practice.
+- Keep a backup of your originals, as always.
 
 ## For technical users
 
 ### Layout
 
-One canonical layout; every harness reaches it through links, never copies.
+One canonical layout; every harness reaches it through links.
 
 ```
 AGENTS.md                         # the working discipline (canonical)
@@ -69,11 +69,12 @@ recipes/<recipe>/                 # a recipe: also a Pi recipe package (pi.recip
   skills/<skill>/scripts/         # example helpers
   skills/<skill>/assets/          # templates
   judges/*.yaml                   # rubrics for meaning-dependent checks
+  tests/                          # unit tests for the recipe's scripts
 .claude/skills/<skill> -> recipes/<recipe>/skills/<skill>
 .agents/skills/<skill> -> recipes/<recipe>/skills/<skill>
 ```
 
-`scripts/sync-harness-links.sh` regenerates the links; `--check` reports problems without changing anything.
+`scripts/sync-harness-links.sh` regenerates the links; `--check` reports problems without changing anything. `scripts/check.sh` runs every check (links, skill and package validation, unit tests, hygiene); CI runs it on every pull request. Repository tools that need Node (Pi validation, the live check) live in `tools/`. See [docs/testing-a-recipe.md](docs/testing-a-recipe.md).
 
 ### Harnesses
 
@@ -91,11 +92,11 @@ Skill locations change between versions; check your harness's current documentat
 ## Safety
 
 - A recipe can contain scripts. Read a recipe before running it, as you would any script.
-- The recipes never modify source files and never delete without consent; if an assistant tries, stop it and open an issue.
+- The recipes keep source files untouched and delete only with consent. If an assistant does otherwise, stop it and open an issue.
 
 ## Contributing
 
-Pull requests and forks are welcome. **High priority:** recipes and worked examples that run in a **native Windows** or **macOS** environment (without WSL), for example driving Photoshop on macOS, or using other editors such as Lightroom Classic, Capture One, Affinity Photo or darktable. Test reports from other setups are valuable too. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Pull requests and forks are welcome. **High priority:** native Windows and macOS versions of existing worked examples, worked examples with other tools, and test reports from your setup. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

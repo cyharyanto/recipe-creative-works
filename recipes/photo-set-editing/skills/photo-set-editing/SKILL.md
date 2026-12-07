@@ -12,19 +12,19 @@ metadata:
 
 **Serves:** one person's set of photos from a shoot or event, from a handful to a few hundred.
 **Yields:** a curated, consistent, shareable set in a new folder, plus a report of what was checked.
-**Rule of the kitchen:** nothing is cooked in bulk until a small portion has been tasted, by you and by the person.
+**Rule of the kitchen:** taste a small portion, you and the person, before cooking the batch.
 
 ## Kitchen rules (hold on every run)
 
 This skill may be installed on its own, so its rules travel with it. When it is used from its repository, the full discipline in `AGENTS.md` at the repository root also applies.
 
-1. **Originals are never modified.** Fingerprint them before work, work on labelled copies, verify the fingerprints at the end and report the result.
+1. **Originals stay untouched.** Fingerprint them before work, work on labelled copies, verify the fingerprints at the end and report the result.
 2. **Ask before you edit.** Run the intake below and confirm a brief first. When asked "what would you do", describe the plan and wait.
-3. **Taste before you cook.** Read the manual for the tools you rely on (a search summary is a lead, not a source); test the whole chain on 2 to 4 representative copies; show samples and wait for approval before any batch. Trial and error means: predict, change one thing, compare with the previous result, and find out why when surprised.
+3. **Taste before you cook.** Read the manual for the tools you rely on (open the page behind any search summary); test the whole chain on 2 to 4 representative copies; show samples and wait for approval before any batch. Trial and error means: predict, change one thing, compare with the previous result, and find out why when surprised.
 4. **Measure to get close, judge by eye to finish,** at the size people will view the result.
-5. **No output overwrites an earlier one, and nothing is deleted without consent.** New versions go to new folders; rejects are set aside, labelled.
-6. **Shared deliverables carry no identifying metadata** the person did not choose to share; verify the image data is unchanged. Publishing or sharing anything is the person's decision.
-7. **Report what is true:** what was checked and how, what was not, and the scope actually tested.
+5. **Each version goes to a new folder, and deleting needs consent.** Rejects are set aside, labelled.
+6. **Shared deliverables carry only the metadata the person chooses to share**; verify the image data is unchanged. Publishing or sharing anything is the person's decision.
+7. **Report what is true:** what was checked and how, what was left unchecked, and the scope actually tested.
 
 ## What this recipe guarantees (the outcomes)
 
@@ -39,7 +39,7 @@ This skill may be installed on its own, so its rules travel with it. When it is 
 
 ## Step 1. Ask the cook's questions (intake)
 
-Do not open an editor yet. Ask, in one message, using the starter below (more in [references/prompt-starters.md](references/prompt-starters.md)). Let the person answer in their own words; fill gaps with a recommendation they can accept or change.
+Ask first, before opening any editor: one message, using the starter below (more in [references/prompt-starters.md](references/prompt-starters.md)). Let the person answer in their own words; fill gaps with a recommendation they can accept or change.
 
 > **Prompt starter: tell me about these photos**
 > - **Style:** how should they feel? (for example: warm and quietly dramatic; bright and airy; true-to-life; film-like; black and white)
@@ -76,6 +76,8 @@ Pick the steps below that the chosen work needs. Skip none of the safety and tas
 2. Discover the equipment available: which editors and libraries are installed and scriptable, the GPU, disk space. Prefer the person's own professional tools when they can be driven reliably; fall back to libraries otherwise.
 3. **Read the manual** for each tool and feature you plan to use (current version's documentation and release notes). Note limits that affect this set, for example formats a feature does not support. A search summary is a lead; open the page.
 
+Helpers used in the worked example (fingerprints, previews and contact sheets, setting probes, colour matching, face crops, metadata stripping) are listed in [scripts/README.md](scripts/README.md). They are examples: test them on copies before relying on them.
+
 ## Step 5. Mise en place (safety baseline)
 
 1. Fingerprint every source file and keep the manifest outside the source folder.
@@ -102,9 +104,9 @@ Render 4 to 6 representative samples with the proposed look. Show them; adjust t
 1. **Cull** (if asked): view every item; group bursts and near-duplicates by time and similarity; keep the frame with the sharpest faces and best expression; set rejects aside in a labelled subfolder. Show the person the selection before grading.
 2. **Base look:** apply the approved look, with any per-item correction that needs the person's own action clearly requested (for example a one-click step in the editor's interface).
 3. **Consistency by measurement:** remove systematic drift.
-   - Fix one white balance per device for one lighting situation, from the median of what the set implies, instead of trusting per-frame automatic settings.
+   - Fix one white balance per device for one lighting situation, from the median of what the set implies.
    - Anchor brightness and colour on references that are physically consistent (white walls, white garments).
-   - Match devices on the same object photographed by both, and measure each device's response rather than assuming it.
+   - Match devices on the same object photographed by both, and measure each device's response.
    - Keep contrast changes on luminance only when colour must not shift.
 
 ## Step 9. Season by eye (scene strips and story pass)
@@ -112,17 +114,17 @@ Render 4 to 6 representative samples with the proposed look. Show them; adjust t
 1. Render previews and lay out each moment's frames side by side. Match faces and whites by eye; adjust per frame (exposure, local contrast, shadows). The person reviews the strips too.
 2. Story pass, judged at the size people will view:
    - Is the main subject sharp? If not, and another frame covers the moment, drop it.
-   - Is it level? Correct tilt and converging verticals; check the correction did not distort people.
+   - Is it level? Correct tilt and converging verticals; check that people keep natural proportions.
    - Does the crop put the expression or gesture forward? Keep groups complete (heads and feet).
 
 ## Step 10. Plate (export)
 
 1. Export to a new folder: a sharing size and, if useful, full resolution; a standard colour space; numbered in story order with the source name kept for traceability.
-2. Strip identifying metadata the person did not choose to share; verify the image data is unchanged.
+2. Keep only the metadata the person chooses to share; verify the image data is unchanged.
 
 ## Step 11. Clean up and report
 
 1. Verify the originals against the manifest and report the result.
 2. Report: what was delivered where, what was dropped and why, what was checked and how, what was not checked, and the tested scope.
-3. List the working folders that are safe to delete; delete nothing yourself without consent.
+3. List the working folders that are safe to delete; delete only with consent.
 4. Close with a short self-assessment (see the repository discipline).

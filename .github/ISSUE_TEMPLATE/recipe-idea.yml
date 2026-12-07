@@ -1,0 +1,19 @@
+name: Recipe idea
+description: Suggest a new recipe or a new worked example (another app, another platform).
+labels: ["recipe idea"]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should the result be?
+      description: Describe the outcome in plain words (for example "a consistent set of product photos on white").
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Who is it for, and how would they use it?
+  - type: textarea
+    id: tools
+    attributes:
+      label: Tools you have in mind (examples only)

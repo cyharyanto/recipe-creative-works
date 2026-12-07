@@ -1,6 +1,6 @@
 # Worked example: event photos from RAW to a shareable set
 
-A real run, described in generic terms. Tools and brands are the ones used in this run; they are examples, not requirements. Numbers are from the run and show the scale of each effect.
+A real run, described in generic terms. Tools and brands are the ones used in this run, as examples. Numbers are from the run and show the scale of each effect.
 
 ## The brief
 

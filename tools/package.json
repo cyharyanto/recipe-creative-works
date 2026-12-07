@@ -1,0 +1,10 @@
+{
+  "name": "recipe-creative-works-tools",
+  "private": true,
+  "description": "Repository tools: Pi recipe validation and the live check. Install with: npm ci --prefix tools",
+  "type": "module",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@introspection-ai/recipes": "0.72.0"
+  }
+}

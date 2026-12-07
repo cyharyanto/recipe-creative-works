@@ -42,7 +42,7 @@ Observed on Windows 11, Photoshop 2027 (28.x) and Camera Raw 19.0, driven from W
 ## White balance behaviour
 
 - Per-frame automatic white balance drifted widely under constant lighting; one fixed value per camera worked better.
-- Slider response differs by camera: measure it (render a 2×2 grid of Temperature and Tint on one frame, fit Lab a*/b* of reference regions, solve for the match) instead of assuming Tint is green-magenta.
+- Slider response differs by camera: measure it (render a 2×2 grid of Temperature and Tint on one frame, fit Lab a*/b* of reference regions, solve for the match).
 
 ## Metadata
 

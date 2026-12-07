@@ -1,0 +1,49 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      # This repository uses SHA-256 object IDs, which actions/checkout does not support yet
+      # (actions/checkout#1843). Plain git does: clone, then check out the exact ref being tested.
+      - name: Check out
+        run: |
+          git clone --quiet --no-checkout "https://github.com/${{ github.repository }}.git" .
+          git fetch --quiet origin "${{ github.ref }}"
+          git checkout --quiet --detach FETCH_HEAD
+          echo "object format: $(git rev-parse --show-object-format), commit: $(git rev-parse HEAD)"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: recipes/*/skills/*/scripts/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - name: Install tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest skills-ref $(printf -- '-r %s ' recipes/*/skills/*/scripts/requirements.txt)
+          npm ci --prefix tools
+      - name: Run all checks
+        env:
+          CHECK_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: scripts/check.sh
+      - name: Package skills
+        run: python scripts/package_skills.py dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skill-packages
+          path: dist/*.zip
+          retention-days: 7

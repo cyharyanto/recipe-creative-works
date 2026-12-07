@@ -1,0 +1,36 @@
+name: Test report
+description: You tried a recipe on your own setup. Tell us what happened; native Windows and macOS reports are especially welcome.
+labels: ["test report"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you. Please do not attach photos of people or anything private; describe what you saw instead."
+  - type: input
+    id: recipe
+    attributes:
+      label: Recipe
+      placeholder: photo-set-editing
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      description: Operating system and version, the app or assistant you used (and version), the editing app (and version).
+      placeholder: "macOS 16.1, Claude desktop app, Photoshop 2027 (28.2), Camera Raw 19.0"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What worked, what did not, and anything you had to change.
+    validations:
+      required: true
+  - type: dropdown
+    id: originals
+    attributes:
+      label: Were your original files left untouched?
+      options: ["Yes, verified", "Yes, I believe so", "No", "Not sure"]
+    validations:
+      required: true
