@@ -54,7 +54,10 @@ homes=$(git grep -nIE "$HOME_PATH" -- . ':!tools/package-lock.json' || true)
 attrib=$(git grep -nIiE "$ATTRIBUTION" || true)
 [[ -z "$attrib" ]] || bad "agent attribution found in files (see AGENTS.md section 8):" "$attrib"
 if [[ -n "${CHECK_BASE:-}" ]]; then
-  msgs=$(git log --format='%h %B' "${CHECK_BASE}..HEAD" | grep -iE "$ATTRIBUTION" || true)
+  if ! git rev-parse --verify -q "${CHECK_BASE}^{commit}" >/dev/null; then
+    bad "CHECK_BASE '${CHECK_BASE}' is not a known commit; cannot check commit messages"
+  fi
+  msgs=$(git log --format='%h %B' "${CHECK_BASE}..HEAD" 2>/dev/null | grep -iE "$ATTRIBUTION" || true)
   [[ -z "$msgs" ]] || bad "agent attribution found in commit messages since ${CHECK_BASE}:" "$msgs"
 fi
 
