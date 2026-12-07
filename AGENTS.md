@@ -77,7 +77,8 @@ Every kitchen, tool version and ingredient differs, so taste a small portion bef
 - **Lead with a plain-English summary**: what it is or what changed, why it matters, what the reader does. Technical detail follows, clearly separated. Pull requests use `.github/pull_request_template.md`: Summary, What changes (a Scope | Before | After | Reason table when useful), Verification & review, then collapsed details for future work.
 - **Write dense and affirmative**: state what is and what to do, once. Use negative wording only for constraints and prohibitions. Choose the simplest form that keeps the meaning: short sentences, one idea per bullet, common words.
 - Explain a necessary technical term briefly the first time, or link to it. Prefer the reader's words (photos, folders, the app) to the tool's (paths, flags, APIs).
-- **Write in the author's voice.** Published text speaks as the human contributor to readers and reviewers ("this adds", "after merging, run"). Present open choices as the author's plan or as options for reviewers.
+- **Artifacts speak to their public readers.** Anything meant for the person you work with (suggestions, questions, commands for them to run, a proposed merge description) goes in the conversation, never in pull requests, commits or files.
+- **Write in the author's voice.** Published text speaks as the human contributor to readers and reviewers ("this adds", "to try it, open"). Present open choices as the author's plan or as options for reviewers.
 - **Credit the human author only.** Never add "generated with" lines, AI co-author trailers, badges or similar credits to commits, pull requests, issues, docs or outputs. Name a tool where it is content (for example "tested with Photoshop", or install steps for an app).
 
 ## 9. Review and simplify before anyone else reads it
@@ -88,7 +89,8 @@ People and agents both follow recipes, so every change is reviewed and simplifie
 - **Inventory first, then fix.** Run the reviews as a dry run, list the findings, fix the real ones, and record each skip with its reason.
 - **Prove the fixes.** Re-run the tests for what changed, including safety refusals, and confirm earlier results still reproduce. `scripts/check.sh` defines passing; CI runs it on every pull request (see `docs/testing-a-recipe.md`).
 - **Report the review** in the pull request: found, fixed, skipped and why, in plain English first.
-- **Merge by squash, with a diff summary.** Each pull request becomes one commit on `main`: the pull request title, and an extended description that summarises the diff by area (recipes, scripts, docs, repository rules) with the files or folders touched.
+- **Merge by squash, titled as a Conventional Commit.** Each pull request becomes one commit on `main` named by its title, for example `feat(<recipe>): …` for new or changed behaviour, `fix: …`, `docs: …`, with `!` after the type for a breaking change (CI checks the form). Suggest to the person, in the conversation, an extended description that summarises the diff by area (recipes, scripts, docs, repository rules) with the files or folders touched.
+- **Versions come from those titles.** A release tool (here Release Please) reads them, versions each recipe and keeps a release pull request open; merging it tags each released recipe and publishes one ZIP per skill. Versions change only through it.
 
 ## 10. Report what is true
 

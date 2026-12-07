@@ -1,0 +1,48 @@
+name: release
+
+# On every push to main, Release Please reads the Conventional Commit titles merged since each
+# recipe's last release and keeps a release pull request open with the next versions and
+# changelogs. Merging that pull request tags each released recipe and publishes a release with
+# one ready-to-upload ZIP per skill.
+#
+# Token: secrets.RELEASE_PLEASE_TOKEN (a fine-grained token for this repository with read and
+# write access to contents, pull requests and issues) lets the checks run on the release pull
+# request; scripts/set-release-token.sh creates or renews it. Without it the built-in token is used,
+# and the release pull request gets no checks.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+
+      # This repository uses SHA-256 object IDs, which actions/checkout does not support yet
+      # (actions/checkout#1843). Plain git does.
+      - name: Check out
+        if: steps.rp.outputs.releases_created == 'true'
+        run: |
+          git clone --quiet --no-checkout "https://github.com/${{ github.repository }}.git" .
+          git checkout --quiet --detach "${{ github.sha }}"
+
+      - name: Package and attach skills
+        if: steps.rp.outputs.releases_created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTPUTS: ${{ toJSON(steps.rp.outputs) }}
+        run: |
+          for path in $(jq -r '.paths_released | fromjson | .[]' <<<"$OUTPUTS"); do
+            tag=$(jq -r --arg k "$path--tag_name" '.[$k]' <<<"$OUTPUTS")
+            python3 scripts/package_skills.py "dist/$tag" "$path"
+            gh release upload "$tag" dist/"$tag"/*.zip
+          done

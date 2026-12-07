@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Needs file access and a shell. Needs an editor the agent can drive (for example Adobe Photoshop with Camera Raw through scripting) or a RAW/image library (for example rawpy, libvips, darktable-cli). Worked example tested only on Windows 11 with Photoshop 2027 and Camera Raw 19, driven from WSL.
 metadata:
   repository: "https://github.com/cyharyanto/recipe-creative-works"
-  version: "0.1.0"
+  version: "0.1.0" # x-release-please-version
 ---
 
 # Photo set editing: a test-first recipe
