@@ -5,6 +5,8 @@ usage:
   fingerprint.py create SOURCE_DIR MANIFEST     # run before any work; keep MANIFEST outside SOURCE_DIR
   fingerprint.py verify SOURCE_DIR MANIFEST     # exit 0 only if every file matches and none was added
 
+Covers every file in SOURCE_DIR and its subfolders (paths stored relative, with "/").
+The manifest is sha256sum-compatible ("<hash>  <relative path>").
 Reads files only. Never writes inside SOURCE_DIR.
 """
 import hashlib, os, sys
@@ -19,7 +21,11 @@ def digest(path, chunk=1 << 20):
 
 
 def files(src):
-    return sorted(n for n in os.listdir(src) if os.path.isfile(os.path.join(src, n)))
+    out = []
+    for root, _, names in os.walk(src):
+        for n in names:
+            out.append(os.path.relpath(os.path.join(root, n), src).replace(os.sep, '/'))
+    return sorted(out)
 
 
 def main():
@@ -31,12 +37,18 @@ def main():
     if mode == 'create':
         if os.path.exists(manifest):
             sys.exit(f'refusing to overwrite existing manifest {manifest}')
+        names = files(src)
         with open(manifest, 'w') as m:
-            for n in files(src):
+            for n in names:
                 m.write(f'{digest(os.path.join(src, n))}  {n}\n')
-        print(f'fingerprinted {len(files(src))} files -> {manifest}')
+        print(f'fingerprinted {len(names)} files -> {manifest}')
         return
-    expected = dict(reversed(line.rstrip('\n').split('  ', 1)) for line in open(manifest) if line.strip())
+    with open(manifest) as m:
+        expected = {}
+        for line in m:
+            if line.strip():
+                h, n = line.rstrip('\n').split('  ', 1)
+                expected[n] = h
     present = set(files(src))
     changed = [n for n, h in expected.items() if n in present and digest(os.path.join(src, n)) != h]
     missing = sorted(set(expected) - present)

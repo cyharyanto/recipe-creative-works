@@ -1,5 +1,6 @@
 {
- "_comment": "Example project for make_jobs.py. Paths are as the editor sees them and must point at COPIES. The look is the one from the worked example (warm, high-key, subtly dramatic); replace it with the person's brief.",
+ "_comment": "Example project for make_jobs.py. Paths are as the editor sees them: source_dir is the originals (jobs inside it are refused), work_dir the copies, output_dir a new folder per version. The look is the one from the worked example (warm, high-key, subtly dramatic); replace it with the person's brief.",
+ "source_dir": "D:/Photos/Example Event/Originals",
  "work_dir": "D:/Photos/Example Event/_work (copies - safe to delete)",
  "output_dir": "D:/Photos/Example Event/Example Event (Edited v1)",
  "look": {

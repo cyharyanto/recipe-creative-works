@@ -20,13 +20,17 @@ Helpers used in the worked example. They are examples of mechanisms, not require
 
 ## A typical sequence
 
+Run it from a working folder outside this repository, so private by-products (manifests, jobs, review sheets) never land here.
+
 ```bash
 python fingerprint.py create "<originals>" manifest.sha256
 # copy originals to a labelled working folder; point everything below at the copies
-python inventory.py "<copies>" project.json --work-dir "<copies as the editor sees them>" --output-dir "<new output folder>"
+python inventory.py "<copies>" project.json --source-dir "<originals as the editor sees them>" --work-dir "<copies as the editor sees them>" --output-dir "<new output folder>"
 # edit project.json: drop rejects, set aspects, crops, device settings (start from assets/project.example.json)
 python make_jobs.py project.json photoshop/jobs.jsx --only <2-4 test files>   # test kitchen first
 # run photoshop/run_example.jsx, inspect, adjust, then make jobs for all
+# (batch.jsx refuses an output folder that already has files: use a new folder per version;
+#  previews go to "<output folder> (preview)"; documents you already have open are left alone)
 python measure_whites.py "<output folder>"
 python scene_strips.py "<output folder>" strips scenes.json
 python review_sheet.py "<output folder>" review

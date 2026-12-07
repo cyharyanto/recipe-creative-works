@@ -8,7 +8,7 @@ Observed on Windows 11, Photoshop 2027 (28.x) and Camera Raw 19.0, driven from W
   `powershell.exe -NoProfile -Command "$ps = New-Object -ComObject Photoshop.Application; $ps.DoJavaScriptFile('E:\path\script.jsx')"`
   The script's last expression is returned as text, which is a convenient log channel.
 - Set `app.displayDialogs = DialogModes.NO` so RAW files open with their stored settings and no dialog.
-- Close leftover documents at the start of a run, and close every document after saving (`SaveOptions.DONOTSAVECHANGES`).
+- Close only the documents your script opened (`SaveOptions.DONOTSAVECHANGES`), never documents the person already had open: they may hold unsaved work.
 - Transient WSL interop errors (for example `UtilAcceptVsock ... accept4 failed`) happened twice; a health check (a trivial `cmd.exe /c echo`) and one retry resolved them.
 
 ## What Camera Raw hands over

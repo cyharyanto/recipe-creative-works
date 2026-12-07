@@ -4,8 +4,7 @@
 # Canonical:  AGENTS.md                                  (agent instructions)
 #             recipes/<recipe>/skills/<skill>/SKILL.md   (Agent Skills)
 # Links:      CLAUDE.md -> AGENTS.md
-#             .claude/skills/<skill> -> ../../recipes/<recipe>/skills/<skill>
-#             .agents/skills/<skill> -> ../../recipes/<recipe>/skills/<skill>
+#             <harness skills dir>/<skill> -> recipes/<recipe>/skills/<skill> (relative, any depth)
 #
 # Only symlinks are created or removed here; canonical files are never touched.
 # Usage: scripts/sync-harness-links.sh [--check]   (--check: report problems, change nothing)
@@ -37,7 +36,7 @@ for skill_md in recipes/*/skills/*/SKILL.md; do
     echo "ERROR: skill name '$skill' is used by both ${seen[$skill]} and $skill_dir" >&2; problems=1; continue
   fi
   seen[$skill]="$skill_dir"
-  for d in "${HARNESS_SKILL_DIRS[@]}"; do want_link "$d/$skill" "../../$skill_dir"; done
+  for d in "${HARNESS_SKILL_DIRS[@]}"; do want_link "$d/$skill" "$(realpath -m --relative-to="$d" "$skill_dir")"; done
 done
 
 # Remove links whose canonical skill no longer exists (links only).
