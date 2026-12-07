@@ -48,3 +48,4 @@ Read [AGENTS.md](AGENTS.md) first; every recipe follows it. In short, a recipe:
 - [ ] `scripts/sync-harness-links.sh --check` passes
 - [ ] `registry.yaml` and `README.md` updated
 - [ ] No private or identifying material
+- [ ] Pull request opens with a plain-English summary (see AGENTS.md section 8)

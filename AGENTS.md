@@ -61,7 +61,13 @@ A recipe here is a chef's recipe: the steps are known, but every kitchen, tool v
 - After adding or renaming a recipe or skill, run the sync script and check that no link is broken.
 - One deliberate exception: a skill can be installed on its own (for example uploaded to an app), so each `SKILL.md` carries a short copy of the rules that protect files and people. Keep that copy consistent with this file when either changes.
 
-## 8. Report what is true
+## 8. Write for both kinds of reader
+
+- This repository serves technical and non-technical people alike: designers, photographers and other creatives as well as developers. Anything a person will read (README, recipe intros, pull requests, issues, reports to the person) must work for both.
+- Open with a plain-English summary: what it is or what changed, why it matters, and what the reader needs to do, with no jargon, file names or code. Technical detail follows, clearly separated, for those who want it.
+- Explain a necessary technical term in a few words the first time it appears, or link to an explanation. Prefer the reader's words (photos, folders, the app) over the tool's words (paths, flags, APIs).
+
+## 9. Report what is true
 
 - Report outcomes faithfully: what was checked and how, what was not checked, and anything that failed. State what was verified plainly; mark what was inferred.
 - State the scope a recipe was actually tested on (operating system, application versions, hardware). Do not claim compatibility you have not seen.
