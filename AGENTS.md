@@ -68,7 +68,16 @@ A recipe here is a chef's recipe: the steps are known, but every kitchen, tool v
 - Explain a necessary technical term in a few words the first time it appears, or link to an explanation. Prefer the reader's words (photos, folders, the app) over the tool's words (paths, flags, APIs).
 - **No agent or tool attribution.** This repository is not a billboard for the assistants that helped write it. Do not add "generated with" lines, co-author trailers naming an AI assistant, badges, or similar credits to commits, pull requests, issues, documentation or outputs. The human contributor is the author. Naming a tool is fine where it is part of the content (for example "tested with Photoshop", or install steps for a particular app).
 
-## 9. Report what is true
+## 9. Review and simplify before anyone else reads it
+
+Recipes are read and run by people and by agents. A confusing instruction misleads both, and a bug in a helper script can damage someone's files. So every change is reviewed and simplified by its author before it is proposed.
+
+- **Required before opening or updating a pull request:** a correctness review (bugs, safety gaps against sections 3 and 6, behaviour that contradicts the recipe's own outcomes) and a simplification review (duplication, needless complexity, wasted work, fixes at the wrong depth). Examples of mechanisms: the `/code-review` and `/simplify` commands in Claude Code, the equivalent review features of other harnesses, or a careful manual pass against this list.
+- **Inventory first, then fix:** run the reviews as a dry run, list the findings, then fix what is real. A finding that is skipped on purpose is written down with its reason.
+- **Prove the fixes:** re-run the tests that cover what changed, including the safety refusals, and check that earlier results still reproduce.
+- **Say what was found:** the pull request summarises, in plain English first, what the review found, what was fixed, what was skipped and why.
+
+## 10. Report what is true
 
 - Report outcomes faithfully: what was checked and how, what was not checked, and anything that failed. State what was verified plainly; mark what was inferred.
 - State the scope a recipe was actually tested on (operating system, application versions, hardware). Do not claim compatibility you have not seen.

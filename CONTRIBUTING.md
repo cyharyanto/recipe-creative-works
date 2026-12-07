@@ -24,6 +24,7 @@ Read [AGENTS.md](AGENTS.md) first; every recipe follows it. In short, a recipe:
 4. **Keeps files safe by construction.** Sources are never modified (proven, for example with fingerprints); outputs never overwrite earlier versions; nothing is deleted without consent.
 5. **Has checkpoints** where the person decides: plan, samples, selection, versions, clean-up.
 6. **Reports honestly**, including the exact scope it was tested on.
+7. **Is reviewed and simplified by its author before anyone else reads it**, because both people and agents follow it.
 
 ## Layout and links
 
@@ -49,4 +50,5 @@ Read [AGENTS.md](AGENTS.md) first; every recipe follows it. In short, a recipe:
 - [ ] `registry.yaml` and `README.md` updated
 - [ ] No private or identifying material
 - [ ] Pull request opens with a plain-English summary (see AGENTS.md section 8)
+- [ ] Self-review done before opening the pull request: a correctness review and a simplification review, run as a dry run first, real findings fixed and re-tested; the pull request says what was found, fixed and skipped (see AGENTS.md section 9)
 - [ ] No agent or tool attribution in commits, the pull request or the docs (no "generated with" lines or AI co-author trailers)
