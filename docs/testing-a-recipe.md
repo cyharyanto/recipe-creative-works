@@ -62,4 +62,4 @@ For steps that drive real applications (for example Photoshop), run the chain on
 python scripts/package_skills.py dist
 ```
 
-builds one ZIP per skill with the skill folder at the top level, ready to upload to an app. CI builds them on every pull request (as a downloadable artifact). Pushing a version tag such as `v0.2.0` from `main` runs the full checks and, only if they pass, publishes the ZIPs as a release.
+builds one ZIP per skill with the skill folder at the top level, ready to upload to an app. CI builds them on every pull request (as a downloadable artifact). Merging the release pull request from Release Please publishes each released recipe with its ZIPs attached.
