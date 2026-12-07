@@ -76,6 +76,7 @@ Recipes are read and run by people and by agents. A confusing instruction mislea
 - **Inventory first, then fix:** run the reviews as a dry run, list the findings, then fix what is real. A finding that is skipped on purpose is written down with its reason.
 - **Prove the fixes:** re-run the tests that cover what changed, including the safety refusals, and check that earlier results still reproduce.
 - **Say what was found:** the pull request summarises, in plain English first, what the review found, what was fixed, what was skipped and why.
+- **Merge by squash, with a diff summary.** Each pull request lands on `main` as one squash commit, so the history reads as one entry per change. The commit title is the pull request title; its extended description is a diff summary: what changed, grouped by area (for example recipes, scripts, docs, repository rules), with the files or folders touched, so a reader of the history understands the change without opening the diff. No agent attribution in it (section 8).
 
 ## 10. Report what is true
 

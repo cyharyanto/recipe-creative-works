@@ -32,6 +32,14 @@ Read [AGENTS.md](AGENTS.md) first; every recipe follows it. In short, a recipe:
 - Do not copy a skill into a harness folder. Run `scripts/sync-harness-links.sh` to create the links, and `scripts/sync-harness-links.sh --check` before you open a pull request.
 - Add your recipe to [registry.yaml](registry.yaml) and the table in [README.md](README.md).
 
+## Merging
+
+Pull requests are merged with **squash merge**: one commit per pull request on `main`.
+
+- Commit title: the pull request title.
+- Extended description: a **diff summary**, grouped by area (recipes, scripts, docs, repository rules), naming the files or folders touched and what changed in each, so the history explains itself without opening the diff.
+- No agent or tool attribution in the squash commit (see AGENTS.md section 8).
+
 ## Privacy and consent
 
 - Never commit material from someone else's private project: no photos or recordings of people without their consent, no names, places, event details, file paths, account names or device serial numbers.
@@ -50,5 +58,6 @@ Read [AGENTS.md](AGENTS.md) first; every recipe follows it. In short, a recipe:
 - [ ] `registry.yaml` and `README.md` updated
 - [ ] No private or identifying material
 - [ ] Pull request opens with a plain-English summary (see AGENTS.md section 8)
+- [ ] Diff summary ready for the squash commit's extended description
 - [ ] Self-review done before opening the pull request: a correctness review and a simplification review, run as a dry run first, real findings fixed and re-tested; the pull request says what was found, fixed and skipped (see AGENTS.md section 9)
 - [ ] No agent or tool attribution in commits, the pull request or the docs (no "generated with" lines or AI co-author trailers)
