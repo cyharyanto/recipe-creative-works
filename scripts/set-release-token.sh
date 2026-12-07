@@ -13,7 +13,10 @@ set -euo pipefail
 
 days=${1:-90}
 [[ $days =~ ^[0-9]+$ ]] && (( days >= 1 && days <= 366 )) || { echo "DAYS must be 1 to 366" >&2; exit 2; }
-repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)
+# The repository this clone pushes to (origin), so a fork gets its own token.
+origin=$(git remote get-url origin)
+repo=$(sed -E 's#^(https://[^/]+/|[^@]+@[^:]+:|ssh://[^/]+/)##; s#\.git$##; s#/$##' <<<"$origin")
+[[ $repo =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] || { echo "cannot read owner/name from origin: $origin" >&2; exit 2; }
 owner=${repo%/*}
 name="release-please ${repo#*/}"; name=${name:0:40}
 url="https://github.com/settings/personal-access-tokens/new?name=$(jq -rn --arg s "$name" '$s|@uri')"
