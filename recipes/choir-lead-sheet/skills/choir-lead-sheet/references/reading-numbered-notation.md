@@ -32,7 +32,7 @@ A dot above `1` is two or three pixels on a phone photo or a web scan. At normal
 
 ### A figure that repeats repeats its error
 
-Songs reuse figures: the same rhythm and contour on "do-sa-ku", "ha-ti-ku", "ha-ti-ku". A misreading in one is usually in all of them.
+Songs reuse figures: the same rhythm and contour returns on different words, often three or four times. A misreading in one is usually in all of them.
 
 **Control:** when you or the person find an error, search the whole transcription for the same figure and check every occurrence in the tiles before delivering the fix.
 
@@ -61,7 +61,7 @@ The melody is not always the top line. In the scores this recipe was built on:
 
 ### Lyrics alignment
 
-Count syllables against sung notes bar by bar. Tied notes take no new syllable; notes under a slur share one. A linking arc under two vowels in the words (for example "se-tia", where "tia" is one syllable) is an elision, not a slur. A syllable sung on a tied note belongs to the bar where the note starts.
+Count syllables against sung notes bar by bar. Tied notes take no new syllable; notes under a slur share one. A linking arc under two vowels in the words (two vowels sung as one syllable) is an elision, not a slur. A syllable sung on a tied note belongs to the bar where the note starts.
 
 **Control:** put `|` in the lyrics where the score's bar lines fall; the converter reports any bar that does not match.
 

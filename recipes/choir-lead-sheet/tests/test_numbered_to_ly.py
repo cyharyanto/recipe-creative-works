@@ -137,3 +137,40 @@ def test_failing_transcription_writes_nothing_and_existing_output_is_kept(tmp_pa
     code, text = run('numbered_to_ly.py', good, out)
     assert code != 0 and 'refusing to overwrite' in text
     assert out.read_text(encoding='utf-8') == 'earlier version'
+
+
+def test_a_slur_ending_on_a_note_held_over_the_bar_line_closes_once():
+    line = melody_line(build_ok(song('1 2 (3 4) | . 5 6 7 |')))
+    assert line.startswith("bes4 c'4 d'4( es'4~ | es'4) f'4 g'4 a'4 |")
+
+
+def test_a_pickup_before_an_opening_repeat_is_its_own_bar():
+    ly = build_ok(song('5 |: 1 2 3 4 | 5 . . . :|'))
+    assert '\\partial 1*1/4' in ly
+    assert melody_line(ly).startswith("\\partial 1*1/4 f'4 \\bar \".|:\" | bes4")
+
+
+def test_notes_are_free_text_to_the_end_of_the_file():
+    text = song('1 . . . |') + 'notes:\nMelody: altos in the refrain\nkey: change at bar 5\nTry 50% softer\n'
+    ly = build_ok(text)
+    assert 'Melody: altos in the refrain' in ly and 'Try 50% softer' in ly
+    assert "bes1" in melody_line(ly)
+
+
+def test_the_bar_table_keeps_chords_on_their_own_bars_when_one_fails():
+    _, table, errors = conv.build(song('1 2 3 4 | 5 6 7 1\' | 1 . . . |', chords='Bb F | Eb*3 | Bb |'))
+    assert errors
+    assert [row.split(' | ')[-1] for row in table[1:]] == ['Bb F', 'Eb*3', 'Bb']
+
+
+@pytest.mark.parametrize('text', [song('1 . . . |', chords='Bb*x |'), song('1 . . . |', time='C')])
+def test_a_bad_number_is_a_fail_line_not_a_crash(tmp_path, text):
+    src = tmp_path / 'in.txt'; src.write_text(text, encoding='utf-8')
+    code, out = run('numbered_to_ly.py', src, tmp_path / 'out.ly')
+    assert code == 1 and 'FAIL' in out and 'Traceback' not in out
+
+
+def test_markup_and_labels_are_escaped():
+    ly = build_ok(song('@"Verse\\1" ^"Men\\women" 1 . . . |'))
+    assert '\\sectionLabel "Verse\\\\1"' in ly
+    assert '\\italic "Men\\\\women"' in ly

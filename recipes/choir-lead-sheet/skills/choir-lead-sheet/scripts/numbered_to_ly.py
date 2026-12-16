@@ -119,6 +119,9 @@ def parse_header_and_blocks(text):
     "%" starts a comment, as in LilyPond."""
     header, blocks, current = {}, {}, None
     for raw in text.splitlines():
+        if current == 'notes':          # free text to the end of the file
+            blocks['notes'].append(raw.strip())
+            continue
         line = raw.split('%', 1)[0].rstrip()
         if not line.strip():
             continue
@@ -168,7 +171,8 @@ class Melody:
                 if bar['length'] == 0 and is_repeat and len(self.bars) > 1:
                     self.bars[-2]['items'].append(('bar', self.BAR_TOKENS[tok]))
                     continue
-                if is_repeat and not bar_full:
+                pickup = len(self.bars) == 1 and tok == '|:' and bar['length'] > 0
+                if is_repeat and not bar_full and not pickup:
                     bar['items'].append(('bar', self.BAR_TOKENS[tok]))   # repeat sign inside a bar
                     continue
                 if tok != '|':
@@ -190,7 +194,8 @@ class Melody:
                     continue
                 if last['bar'] is not bar:      # continuation across a bar line: a tie
                     event = dict(last, pieces=[value], bar=bar, start=F(0), markup=None,
-                                 slur_open=False)
+                                 slur_open=False, slur_close=last.get('slur_close', False))
+                    last['slur_close'] = False      # the slur ends on the held part
                     last['tie_out'] = True
                     bar['items'].append(('event', event)); last = event
                 else:
@@ -248,7 +253,7 @@ class Melody:
                 if kind == 'bar':
                     words.append(f'\\bar "{item}"')
                 elif kind == 'label':
-                    words.append(f'\\sectionLabel "{item}"')
+                    words.append(f'\\sectionLabel "{esc(item)}"')
                 elif kind == 'volta':
                     cmd = {'[1': '(volta "1.")', '[2': '(volta #f) (volta "2.")',
                            '[3': '(volta #f) (volta "3.")', ']': '(volta #f)'}[item]
@@ -275,7 +280,7 @@ class Melody:
         for j, p in enumerate(pieces):
             note = e['pitch'] + DURATIONS[p]
             if j == 0 and e.get('markup'):
-                note += f'^\\markup {{ \\italic "{e["markup"]}" }}'
+                note += f'^\\markup {{ \\italic "{esc(e["markup"])}" }}'
             last_piece = j == len(pieces) - 1
             if not last_piece or e.get('tie_out'):
                 note += '~'
@@ -334,7 +339,10 @@ def parse_chords(lines, melody):
         parsed = []
         for tok in cbar:
             name, _, beats = tok.partition('*')
-            dur = F(beats) * unit if beats else None
+            try:
+                dur = F(beats) * unit if beats else None
+            except ValueError:
+                raise TranscriptionError(f'bar {i}: chord "{tok}": beats "{beats}" is not a number')
             if dur is not None:
                 fixed += dur
             parsed.append([name, dur])
@@ -344,6 +352,7 @@ def parse_chords(lines, melody):
             for p in free:
                 p[1] = share
         total = sum((p[1] for p in parsed), F(0))
+        names.append(' '.join(cbar))
         if total != mbar['length'] or any(p[1] <= 0 for p in parsed):
             errors.append(f'bar {i}: chords fill {fmt_beats(total, unit)} beats, melody bar has '
                           f'{fmt_beats(mbar["length"], unit)}')
@@ -365,7 +374,6 @@ def parse_chords(lines, melody):
                 errors.append(f'bar {i}: {e}'); continue
             words.append(f'{root}{DURATIONS[pieces[0]]}{suffix}{slash}')
             words += [f's{DURATIONS[p]}' for p in pieces[1:]]
-        names.append(' '.join(n for n, _ in parsed))
         out.append('  ' + ' '.join(words) + ' |')
     return '\n'.join(out), errors, names
 
@@ -388,7 +396,10 @@ def build(text):
     if 'key' not in header or 'melody' not in blocks:
         raise TranscriptionError('the transcription needs at least "key:" and a "melody:" block')
     key = Key(header['key'], header.get('one'))
-    num, den = (int(x) for x in header.get('time', '4/4').split('/'))
+    m = re.fullmatch(r'\s*(\d+)\s*/\s*(\d+)\s*', header.get('time', '4/4'))
+    if not m:
+        raise TranscriptionError(f'time "{header["time"]}" not understood (examples: 4/4, 3/4, 6/8)')
+    num, den = int(m.group(1)), int(m.group(2))
     unit = F(1, den)
     measure = unit * num
     melody = Melody(tokenize_music(blocks['melody']), key, measure, unit)

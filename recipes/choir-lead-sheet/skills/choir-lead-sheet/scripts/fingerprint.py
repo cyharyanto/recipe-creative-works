@@ -32,7 +32,7 @@ def main():
     if len(sys.argv) != 4 or sys.argv[1] not in ('create', 'verify'):
         sys.exit(__doc__)
     mode, src, manifest = sys.argv[1:]
-    if os.path.abspath(manifest).startswith(os.path.abspath(src) + os.sep):
+    if os.path.realpath(manifest).startswith(os.path.realpath(src) + os.sep):
         sys.exit('refusing: keep the manifest outside the source folder')
     if mode == 'create':
         if os.path.exists(manifest):

@@ -3,8 +3,9 @@
 
 usage: engrave.py SCORE.ly OUT_DIR [--preview-dpi N]
 
-Fails (exit 1) on any LilyPond warning or error, for example a failed bar check or a lyric
-that does not fit, so a sheet with a problem is never delivered as finished.
+Fails (exit 1) on any LilyPond warning or error, for example a failed bar check or a slur
+that cannot end, so a sheet with a problem is never delivered as finished. LilyPond drops
+extra lyric syllables silently; numbered_to_ly.py checks syllables before this step.
 Writes OUT_DIR/<name>.pdf and, when pdftoppm is installed, OUT_DIR/<name>-preview-<page>.png
 for looking at the result. Refuses an OUT_DIR that already holds files: each version gets a
 new folder, so earlier versions survive for comparison. Reads SCORE.ly only.

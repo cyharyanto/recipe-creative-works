@@ -78,3 +78,11 @@ def test_fingerprint_detects_a_changed_score_and_keeps_the_manifest_outside(tmp_
     assert code == 1 and 'CHANGED: score.png' in text
     code, text = run('fingerprint.py', 'create', src, src / 'm.sha256')
     assert code != 0 and 'outside the source folder' in text
+
+
+def test_tiles_refuse_the_score_folder_reached_through_a_link(tmp_path):
+    src, image = score_image(tmp_path)
+    link = tmp_path / 'link'; link.symlink_to(src)
+    code, text = run('proof_tiles.py', link / 'score.png', src / 'tiles')
+    assert code != 0 and 'outside the folder' in text
+    assert sorted(p.name for p in src.iterdir()) == ['score.png']

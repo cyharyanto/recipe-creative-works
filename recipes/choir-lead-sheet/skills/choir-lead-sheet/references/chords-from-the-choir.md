@@ -17,7 +17,8 @@ Use them, and check each one against the voices on its beat. Move it to the beat
    - raised 1 or 2 → a dominant leading to 2 or 3 minor;
    - lowered 7 (A flat) → a borrowed chord on flat 7 (A flat major).
    These chords carry the arrangement's colour. A plain diatonic chord in their place clashes with the singers.
-5. **Suspensions at cadences** (the voices hold a note over the chord change, then resolve): give the chord the voices resolve to, and let the choir sing the suspension.
+5. **Unison and solo passages** give no harmony to derive. Choose chords that contain the held melody notes, prefer the simpler or the one the person asked for, and name the alternative in the sheet's notes. Example: a melody holding 4 after a bar on 5 fits IV (soft, a plagal return to 1) or V7 (4 is its seventh; a stronger pull back to 1). Both are right; the choice is the person's.
+6. **Suspensions at cadences** (the voices hold a note over the chord change, then resolve): give the chord the voices resolve to, and let the choir sing the suspension.
 
 ## Make it playable
 

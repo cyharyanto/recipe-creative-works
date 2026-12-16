@@ -11,7 +11,7 @@ Read the manual for the installed version first: `lilypond --version`, then the 
 | **Absolute pitches** (`bes'`, `c''`), never `\relative` | In `\relative` mode, each note's octave depends on the one before, so one wrong mark moves every later note. Absolute pitches keep an octave error local and easy to see. |
 | `\accidentalStyle modern` | Prints a reminder natural in the bar after an accidental. Readers used to numbered notation otherwise carry a sharp past the bar line. |
 | Bar checks (`|`) at every bar | LilyPond warns when a bar does not add up; `scripts/engrave.py` treats any warning as a failure. |
-| Ties at the middle of a 4/4 bar for off-beat notes | Keeps beat 3 visible. The converter does this. |
+| Ties at the middle of an even-meter bar (4/4, 6/8) for off-beat notes | Keeps beat 3 visible. The converter does this. |
 | `\partial` for a pickup; `Timing.measureLength` for a short last bar | The bar numbers and bar lines stay right. |
 | Lyric `_` for a note a stanza skips | Keeps each stanza aligned through first and second endings. |
 

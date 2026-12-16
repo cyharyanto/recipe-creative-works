@@ -35,8 +35,8 @@ def main(argv=None):
     a = p.parse_args(argv)
     if not 0 <= a.overlap < 0.9:
         sys.exit('refusing: --overlap must be between 0 and 0.9')
-    src_dir = os.path.dirname(os.path.abspath(a.image))
-    out = os.path.abspath(a.out_dir)
+    src_dir = os.path.dirname(os.path.realpath(a.image))
+    out = os.path.realpath(a.out_dir)
     if out == src_dir or out.startswith(src_dir + os.sep):
         sys.exit('refusing: write tiles outside the folder that holds the score image')
     if os.path.isdir(out) and os.listdir(out):

@@ -53,11 +53,11 @@ Morn -- ing | light up -- on the hill, | wa -- ters run -- ning |
 
 Rules the script applies:
 
-- Each bar must fill the time signature. Only the first bar (a pickup) and the last may be shorter. A repeat sign may sit inside a bar, as scores often put it before a pickup; the bar still has to add up.
+- Each bar must fill the time signature. Only the first bar (a pickup) and the last may be shorter. A repeat sign may sit inside a bar, as scores often put it before a pickup; the bar still has to add up. A `|:` right after an opening pickup (`5 |: 1 2 3 4 |`) ends the pickup bar.
 - A dot that opens a phrase (at the very start, or right after a repeat sign) is a rest, as in the score's `· 1 2` pickup.
 - A held note carries over a bar line as a tie.
-- Every printed accidental lasts to the bar line. The sheet adds a reminder natural in the next bar.
-- In 4/4, a note that starts off the beat and runs over the middle of the bar is tied there, so beat 3 stays visible. The sound is unchanged.
+- A `#` or `b` raises or lowers only the number it is typed on; type it again on each slashed number the score shows. On the staff, LilyPond prints accidentals by staff rules and adds a reminder natural after an altered bar.
+- In meters with an even number of beats (4/4, 6/8, 12/8), a note that starts off the beat and runs over the middle of the bar is tied there, so beat 3 stays visible. The sound is unchanged.
 
 ## Chords
 
@@ -73,7 +73,7 @@ A stanza may stop early (a second stanza that ends at the repeat). Words for the
 
 ## Notes
 
-A `notes:` block adds short lines for the player at the bottom of the page.
+A `notes:` block adds short lines for the player at the bottom of the page. Put it last: every line after `notes:` is kept as typed, including `%` and lines that look like headers.
 
 ## What the script prints
 
