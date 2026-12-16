@@ -189,7 +189,7 @@ def test_render_writes_a_new_folder_and_leaves_the_midi_untouched(tmp_path):
 
 
 def test_a_song_that_does_not_fit_on_one_page_fails(tmp_path):
-    plan = write_plan(tmp_path, example_plan(bars_per_line=1, font_size=40))
+    plan = write_plan(tmp_path, example_plan(bars_per_line=1, font_size=30))
     out = tmp_path / 'big'
     code, text = numbered('render', MIDI, plan, out)
     assert code != 0 and 'does not fit on one page' in text
@@ -347,6 +347,21 @@ def test_a_lead_sheet_typed_as_numbers_gives_a_melody_score(tmp_path):
     assert [v['name'] for v in plan['voices']] == ['Melody'] and plan['bpm'] == 90
     code, text = numbered('render', out / 'Evening-Hymn.mid', out / 'Evening-Hymn-plan.json', tmp_path / 'score')
     assert code == 0, text
+
+
+def test_a_lone_last_bar_joins_the_line_before():
+    s = song()                                              # pickup, bars 1 to 3, and a 2-beat last bar
+    assert mtn.score_lines(s, 4) == [(s.start, s.end)]
+    lines = mtn.score_lines(s, 3)                           # bar 4 alone would make a second line
+    assert len(lines) == 1 and lines[0][1] == s.end
+    assert len(mtn.score_lines(s, 2)) == 2
+
+
+def test_the_reading_guide_names_only_a_voice_with_its_own_one():
+    plan = example_plan(voices=[dict(v, one=65) for v in example_plan()['voices']])
+    plan['voices'][3]['one'] = 53                           # the bass written an octave lower
+    notes = mtn.page_notes(song(plan), 'F', '·')
+    assert [n for n in notes if 'the unmarked 1 is' in n][1:] == ['B: the unmarked 1 is F3.']
 
 
 def test_words_over_a_slur_survive_the_trip_through_midi(tmp_path):

@@ -37,7 +37,7 @@ A position is `"bar:beat"`. With a pickup, the pickup bar is bar 0 and the first
 | `octave` | Moves a passage: `{"voice": "B", "from": "8:3", "to": "11:3", "shift": 12}` raises every note of B that starts from bar 8 beat 3 to bar 11 beat 3. Printed in the notes. |
 | `hold_mark` | `dot` (not angka, default) or `dash` (jianpu) for a beat that holds the note. |
 | `paper` | `A4` (default) or `Letter`. |
-| `bars_per_line`, `font_size` | Layout: 12.5 points by default. Without `bars_per_line`, `render` puts up to 4 bars on a line, fewer where the words need room. Beats widen where words, notes or chords need it. `render` fails when the song does not fit on one page; change these. |
+| `bars_per_line`, `font_size` | Layout: 12.5 points by default. Without `bars_per_line`, `render` puts up to 4 bars on a line, fewer where the words need room. Beats widen where words, notes or chords need it, and a lone last bar joins the line before. `render` fails when the song does not fit on one page; change these. |
 | `title`, `subtitle`, `composer`, `poet`, `arranger`, `tempo` | Printed in the header of the choir score; `tempo` is text such as `Majestically, ♩ = 100`. |
 | `bpm` | Beats per minute for the lead sheet and the listening files, in quarter notes. Default: the MIDI tempo (listening files: 90 when the MIDI has none). |
 | `tune` | The voice that carries the melody (default: the first). The lead sheet shows it, and the words sit under it. |

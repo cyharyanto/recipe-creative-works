@@ -545,6 +545,32 @@ FONT_PATHS = ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fon
               'C:/Windows/Fonts/DejaVuSans.ttf']
 
 
+def page_notes(song, key_name, hold):
+    """The lines under the chord key: the reading guide, each voice whose unmarked 1 is its own,
+    the editorial changes, and the plan's notes."""
+    notes = [f'Reading: 1–7 = the major scale from {key_name}; the unmarked 1 is {pitch_name(song.one)}; '
+             'a dot above or below = an octave up or down. All parts at sounding pitch. '
+             f'{hold} on a beat = hold one more beat; · in an underlined group = hold for that part; '
+             'one underline = ½ beat, two = ¼ beat; 0 = rest. Chords are marked where they change.']
+    notes += [f'{v["name"]}: the unmarked 1 is {pitch_name(int(v["one"]))}.' for v in song.voices
+              if int(v.get('one', song.one)) != song.one]
+    return notes + [text for _, text in song.editorial] + song.plan.get('notes', [])
+
+
+def score_lines(song, per_line):
+    """(start, end) in beats of each line of the score: the pickup and per_line bars on the first
+    line, per_line bars on the others; a lone last bar (or part of one) joins the line before."""
+    first_bar = int(song.start // song.bpb) * song.bpb
+    lines, b = [], song.start
+    bar = first_bar + (song.bpb if song.pickup else 0)
+    while b < song.end:
+        z = min(bar + per_line * song.bpb, song.end)
+        lines.append((b, z)); b = z; bar = z
+    if len(lines) > 1 and lines[-1][1] - lines[-1][0] <= song.bpb:
+        lines[-2:] = [(lines[-2][0], lines[-1][1])]
+    return lines
+
+
 def render_pdf(song, toks, pdf_path, per_line=None):
     from reportlab.pdfgen import canvas
     from reportlab.lib.pagesizes import A4, LETTER
@@ -575,12 +601,7 @@ def render_pdf(song, toks, pdf_path, per_line=None):
     LM, RM = max(46, 30 + max(pdfmetrics.stringWidth(n, B, fs * 0.76) for n in names)), 30
     rowh = fs * 1.45
     per_line = per_line or int(plan.get('bars_per_line', 4))
-    first_bar = int(song.start // song.bpb) * song.bpb
-    lines, b = [], song.start
-    bar = first_bar + (song.bpb if song.pickup else 0)
-    while b < song.end:
-        z = min(bar + per_line * song.bpb, song.end)
-        lines.append((b, z)); b = z; bar = z
+    lines = score_lines(song, per_line)
     width_beats = max(z - a for a, z in lines)
     beatw = (W - LM - RM) / float(width_beats)
     placed, _ = place_lyrics(song, toks)
@@ -598,11 +619,13 @@ def render_pdf(song, toks, pdf_path, per_line=None):
                     need[i] = max(need[i], len(tk) * fs * 0.72)
         names_at = sorted((float(b - a), chord_text(name)) for b, name in song.chords.items() if a <= b < z)
         for (p, name), (q, _) in zip(names_at, names_at[1:] + [(float(z - a), '')]):
-            for i in range(int(p), int(q)):
+            for i in range(int(p), min(int(q) + 1, n)):     # the name starts mid-beat, so it reaches into q's beat
                 need[i] = max(need[i], (pdfmetrics.stringWidth(name, B, fs * 0.69) + fs * 0.5) / (q - p))
         for stanza in placed.values():
-            here = [(float(b - a + off), pdfmetrics.stringWidth(w, R, fs * 0.68), j)
-                    for b, off, w, j in stanza if a <= b < z]
+            here = sorted([(float(b - a + off), pdfmetrics.stringWidth(w, R, fs * 0.68), j)
+                           for b, off, w, j in stanza if a <= b < z]
+                          + [(float(bt - a), -fs * 0.3, False) for bt in range(int(a) + 1, int(z))
+                             if bt % song.bpb == 0])       # bar lines: words keep clear of them
             for (p, w1, _), (q, w2, j) in zip(here, here[1:]):
                 gap = (w1 + w2) / 2 + fs * (0.9 if j else 0.4)
                 for i in range(int(p), min(int(q) + 1, n)):
@@ -740,19 +763,15 @@ def render_pdf(song, toks, pdf_path, per_line=None):
     c.setStrokeColorRGB(0, 0, 0)
     if used:
         c.setFont(B, 9); c.drawString(LM - 20, y - 4, f'Chord key (scale numbers in 1 = {key_name})')
-        cols = 4; colw = (W - LM - RM + 20) / cols
+        name_w = max(pdfmetrics.stringWidth(chord_text(n), B, 8.4) for n in used) + 8
+        num_w = max(pdfmetrics.stringWidth(sym_numbers(chord_key(song, n), sharp, flat), R, 8.4) for n in used) + 14
+        cols = max(1, min(4, int((W - LM - RM + 20) // (name_w + num_w)))); colw = (W - LM - RM + 20) / cols
         for i, n in enumerate(used):
             xx = LM - 20 + (i % cols) * colw; yy = y - 18 - (i // cols) * 12
             c.setFont(B, 8.4); c.setFillColorRGB(0.55, 0.12, 0.1); c.drawString(xx, yy, chord_text(n))
-            c.setFillColorRGB(0, 0, 0); c.setFont(R, 8.4); c.drawString(xx + 40, yy, sym_numbers(chord_key(song, n), sharp, flat))
+            c.setFillColorRGB(0, 0, 0); c.setFont(R, 8.4); c.drawString(xx + name_w, yy, sym_numbers(chord_key(song, n), sharp, flat))
         y = y - 18 - ((len(used) - 1) // cols) * 12 - 16
-    hold = '–' if hold_dash else '·'
-    notes = [f'Reading: 1–7 = the major scale from {key_name}; the unmarked 1 is {pitch_name(song.one)}; '
-             'a dot above or below = an octave up or down. All parts at sounding pitch. '
-             f'{hold} on a beat = hold one more beat; · in an underlined group = hold for that part; '
-             'one underline = ½ beat, two = ¼ beat; 0 = rest. Chords are marked where they change.']
-    notes += [f'{v["name"]}: the unmarked 1 is {pitch_name(int(v["one"]))}.' for v in song.voices if 'one' in v]
-    notes += [text for _, text in song.editorial] + plan.get('notes', [])
+    notes = page_notes(song, key_name, '–' if hold_dash else '·')
     c.setFont(R, 7); c.setFillColorRGB(.25, .25, .25)
     out_lines = [l for t in notes for l in simpleSplit(t, R, 7, W - RM - LM + 20)]
     for i, t in enumerate(out_lines):

@@ -121,11 +121,13 @@ Make the first section of each chosen output and ask the person to check it agai
 
 Each command refuses a folder that already holds files and writes nothing until its checks pass: every number reads back as its note, every syllable has its note, the page holds the song.
 
-| Output | From typed numbers (a lead sheet only) | From a MIDI file and its plan |
+| Output | From the typed tune (a score or lead sheet you read) | From a MIDI file and its plan |
 |---|---|---|
 | Lead sheet | `scripts/engrave.py <song>-v1.ly "<output>/<song> lead v1"` | `scripts/midi_to_numbered.py lead <song>.mid <plan> "<output>/<song> lead v1"` |
 | Choir score | — | `scripts/midi_to_numbered.py render <song>.mid <plan> "<output>/<song> score v1"` |
 | Listening files | the `.midi` LilyPond writes beside the lead sheet (tune and chords) | `scripts/midi_to_numbered.py listen <song>.mid <plan> "<output>/<song> listen v1"` |
+
+Make the lead sheet from the typed tune whenever you typed one: it keeps the slurs, which a MIDI file does not carry. The choir score and the practice files come from the MIDI file and plan that `transcription_to_midi.py` wrote.
 
 1. Any LilyPond warning fails the lead sheet; fix the cause.
 2. **Proofread each page against the source, bar by bar:** pitch and octave of every note, accidentals and reminder naturals, rhythm, ties, words, chords, repeats and endings. The bar tables are the checklist. [references/writing-numbered-notation.md](references/writing-numbered-notation.md) explains the choir score's choices and an independent check through LilyPond.
