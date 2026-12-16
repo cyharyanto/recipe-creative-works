@@ -22,4 +22,4 @@
   categories:
   - Music
   - Notation
-  tested_on: Ubuntu 24.04, LilyPond 2.24.3, Python 3.12
+  tested_on: Ubuntu 24.04, LilyPond 2.24.3, Python 3.13
