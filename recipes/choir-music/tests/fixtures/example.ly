@@ -3,7 +3,7 @@
 \header {
   title = "Morning Light"
   subtitle = "Lead Sheet (Piano)"
-  composer = "Example tune for the choir-lead-sheet recipe"
+  composer = "Example tune for the choir-music recipe"
   tagline = ##f
 }
 \paper {

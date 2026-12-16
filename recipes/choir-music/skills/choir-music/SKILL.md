@@ -1,5 +1,5 @@
 ---
-name: choir-lead-sheet
+name: choir-music
 description: Turn any one form of a choir song into the others, every note checked against the source. The three forms are a choir score in numbered notation (Indonesian not angka, Chinese jianpu; SATB or unison), a one-page piano lead sheet (melody, chords and words), and MIDI to listen and practise with. Use when someone gives a choir score, a lead sheet or a MIDI file and asks for chords, a lead sheet or chord chart, numbered notation, an SATB part sheet, a recording to practise from, or a check or correction of such a sheet.
 license: Apache-2.0
 compatibility: Needs file access, a shell, Python 3.10+ with Pillow, mido and reportlab, and LilyPond 2.24 or newer for lead sheets (poppler-utils for previews). Tested only on Ubuntu 24.04 with Python 3.13, LilyPond 2.24.3 and reportlab 5.0.

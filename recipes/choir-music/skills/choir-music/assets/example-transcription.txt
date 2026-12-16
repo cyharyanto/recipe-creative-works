@@ -5,7 +5,7 @@
 %   python scripts/numbered_to_ly.py assets/example-transcription.txt morning-light.ly
 title: Morning Light
 subtitle: Lead Sheet (Piano)
-composer: Example tune for the choir-lead-sheet recipe
+composer: Example tune for the choir-music recipe
 key: D
 time: 4/4
 tempo: 76

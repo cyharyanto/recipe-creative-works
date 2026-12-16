@@ -174,7 +174,7 @@ class Song:
         return out
 
     def default_one(self):
-        """As in choir-lead-sheet: the key note between the G below middle C and the F sharp above."""
+        """As in choir-music: the key note between the G below middle C and the F sharp above."""
         midi = 60 + self.key_pc
         return midi - 12 if midi > 66 else midi
 

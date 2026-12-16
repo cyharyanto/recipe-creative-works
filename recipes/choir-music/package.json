@@ -1,12 +1,12 @@
 {
-  "name": "choir-lead-sheet",
+  "name": "choir-music",
   "version": "0.0.0",
   "description": "Turn any one form of a choir song into the others: a choir score in numbered notation (SATB or unison), a one-page piano lead sheet with melody, chords and words, and MIDI files to listen and practise with, checking every note against the source.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/cyharyanto/recipe-creative-works.git",
-    "directory": "recipes/choir-lead-sheet"
+    "directory": "recipes/choir-music"
   },
   "pi": {
     "agents": ["agents/*.yaml"],

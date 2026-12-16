@@ -4,4 +4,4 @@ ai:
   model: anthropic/claude-sonnet-5-5
   thinking_level: high
 tools: [read, write, bash]
-skills: [choir-lead-sheet]
+skills: [choir-music]
