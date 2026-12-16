@@ -20,6 +20,13 @@ Use them, and check each one against the voices on its beat. Move it to the beat
 5. **Unison and solo passages** give no harmony to derive. Choose chords that contain the held melody notes, prefer the simpler or the one the person asked for, and name the alternative in the sheet's notes. Example: a melody holding 4 after a bar on 5 fits IV (soft, a plagal return to 1) or V7 (4 is its seventh; a stronger pull back to 1). Both are right; the choice is the person's.
 6. **Suspensions at cadences** (the voices hold a note over the chord change, then resolve): give the chord the voices resolve to, and let the choir sing the suspension.
 
+## From a MIDI file, and the chord key
+
+- `midi_to_numbered.py draft` names the chord all tracks sound on each beat (an accompaniment track included) and writes `?A|B` where two names fit or none does. Resolve each one with the steps above. When two names fit the same notes, prefer the one that says where the music goes: `A C E♭` over C in B flat is `Cm6` or `F7/C`; `F7/C` leads to B flat.
+- `table`, `render` and `lead` warn when no voice sings a chord tone during the chord ("no voice sings D") or the voices sing a note outside the chord on its first beat. Each warning is a question: a missing fifth is normal, a missing third or a wrong bass is not. Settle or explain each one.
+- The numbered score can keep a chord per beat; give the lead sheet its own `lead_chords`, per half bar and simplified for the player.
+- The numbered score's **chord key** spells each chord in the score's own numbers, so singers and players see which notes belong to it: `F7/C` in B flat is `5 7 2 4, bass 2`.
+
 ## Make it playable
 
 Offer the person these choices; their answers set the chart.

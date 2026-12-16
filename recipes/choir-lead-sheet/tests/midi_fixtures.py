@@ -1,4 +1,4 @@
-"""Synthetic MIDI files for the choir-numbered-score tests, written from numbered notation.
+"""Synthetic MIDI files for the MIDI tests, written from numbered notation.
 
 The parser here is deliberately separate from midi_to_numbered.py, so the tests compare the
 script's output with an independent reading of the same numbers.

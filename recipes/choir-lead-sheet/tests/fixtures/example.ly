@@ -53,6 +53,7 @@ wordsA = \lyricmode {
     \context { \Lyrics \override LyricSpace.minimum-distance = #1.6
                 \override LyricHyphen.minimum-distance = #0.8 }
   }
+  \midi { }
 }
 \markup \vspace #1.5
 \markup \small \column {

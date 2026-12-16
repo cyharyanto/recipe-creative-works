@@ -461,7 +461,8 @@ def build(text):
     ly += ['  >>', '  \\layout {', '    indent = 0',
            '    \\context { \\Score \\accidentalStyle modern }',
            '    \\context { \\Lyrics \\override LyricSpace.minimum-distance = #1.6',
-           '                \\override LyricHyphen.minimum-distance = #0.8 }', '  }', '}']
+           '                \\override LyricHyphen.minimum-distance = #0.8 }', '  }',
+           '  \\midi { }', '}']
     if notes:
         ly += ['', '\\markup \\vspace #1.5', '\\markup \\small \\column {',
                '  \\line { \\bold "Notes for the pianist" }']

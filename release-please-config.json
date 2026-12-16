@@ -14,8 +14,7 @@
       "release-type": "node",
       "component": "choir-lead-sheet",
       "extra-files": [
-        { "type": "generic", "path": "skills/choir-lead-sheet/SKILL.md" },
-        { "type": "generic", "path": "skills/choir-numbered-score/SKILL.md" }
+        { "type": "generic", "path": "skills/choir-lead-sheet/SKILL.md" }
       ]
     }
   }

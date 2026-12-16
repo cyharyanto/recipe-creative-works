@@ -5,7 +5,9 @@ usage:
   midi_to_numbered.py inspect SONG.mid                  # tracks, channels, ranges, key and time
   midi_to_numbered.py draft   SONG.mid PLAN.json        # a starter plan with chord candidates
   midi_to_numbered.py table   SONG.mid PLAN.json        # the score as text, bar by bar, with checks
-  midi_to_numbered.py render  SONG.mid PLAN.json OUT_DIR
+  midi_to_numbered.py render  SONG.mid PLAN.json OUT_DIR   # the SATB score in numbered notation
+  midi_to_numbered.py lead    SONG.mid PLAN.json OUT_DIR   # the tune as a piano lead sheet (LilyPond)
+  midi_to_numbered.py listen  SONG.mid PLAN.json OUT_DIR   # MIDI to listen to, and one practice file per voice
 
 The plan (JSON, see references/plan-format.md) says which notes each voice sings, where the bars
 fall, the chords, and any editorial change (each one is printed on the sheet).
@@ -19,8 +21,11 @@ Checks before anything is written (any failure: nothing is written, exit code 1)
 Warnings (printed, not fatal): notes of a track that no voice sings, chord tones that no voice
 sings, notes on a chord's first beat that are not in the chord.
 render writes OUT_DIR/<name>.pdf, a preview PNG when pdftoppm is installed, the bar table, and one
-transcription per voice in the choir-lead-sheet transcription format. It refuses an OUT_DIR that
-already holds files and only reads SONG.mid.
+transcription per voice in the transcription format. lead writes the tune's transcription with
+chords and the plan's words, converts it with numbered_to_ly.py (whose bar and syllable checks
+apply), and engraves it with engrave.py when LilyPond is installed. listen writes a MIDI file with
+every voice and the chords, and one practice file per voice, all made from the numbers on the page.
+Each refuses an OUT_DIR that already holds files, and only reads SONG.mid.
 """
 import json, os, re, shutil, subprocess, sys
 from fractions import Fraction as F
@@ -39,12 +44,17 @@ DEGREE = {0: (1, 0), 1: (1, 1), 2: (2, 0), 3: (3, -1), 4: (3, 0), 5: (4, 0), 6: 
 QUALITIES = {'': (0, 4, 7), 'm': (0, 3, 7), 'dim': (0, 3, 6), 'aug': (0, 4, 8), '7': (0, 4, 7, 10),
              'm7': (0, 3, 7, 10), 'maj7': (0, 4, 7, 11), 'dim7': (0, 3, 6, 9), 'm7b5': (0, 3, 6, 10),
              'sus4': (0, 5, 7), 'sus2': (0, 2, 7), '7sus4': (0, 5, 7, 10), '6': (0, 4, 7, 9),
-             'm6': (0, 3, 7, 9), 'add9': (0, 2, 4, 7)}
+             'm6': (0, 3, 7, 9), 'add9': (0, 2, 4, 7), '9': (0, 2, 4, 7, 10), 'm9': (0, 2, 3, 7, 10)}
+ALIASES = {'min': 'm', 'M7': 'maj7', '+': 'aug', 'sus': 'sus4'}     # spellings the transcription format allows
 CHUNKS = (F(1), F(1, 2), F(1, 4), F(1, 8))
 
 
 class PlanError(Exception):
     pass
+
+
+class RoomError(PlanError):
+    """A line of the score is too crowded for the page width."""
 
 
 # ---------- reading the MIDI ----------
@@ -53,13 +63,15 @@ def read_midi(path):
     """Notes per (track, channel) in quarter notes: [(start, length, pitch)], plus the first key and time."""
     mid = mido.MidiFile(path)
     tpb = mid.ticks_per_beat
-    notes, key, time = {}, None, None
+    notes, key, time, bpm = {}, None, None, None
     for ti, track in enumerate(mid.tracks):
         now, on = 0, {}
         for msg in track:
             now += msg.time
             if msg.type == 'key_signature' and key is None:
                 key = msg.key
+            elif msg.type == 'set_tempo' and bpm is None:
+                bpm = round(mido.tempo2bpm(msg.tempo))
             elif msg.type == 'time_signature' and time is None:
                 time = f'{msg.numerator}/{msg.denominator}'
             elif msg.type == 'note_on' and msg.velocity > 0:
@@ -71,7 +83,7 @@ def read_midi(path):
     for v in notes.values():
         v.sort()
     names = [next((m.name for m in t if m.type == 'track_name'), '') for t in mid.tracks]
-    return notes, key, time, names
+    return notes, key, time, names, bpm
 
 
 def pitch_name(p):
@@ -88,11 +100,12 @@ def parse_root(text):
 def parse_chord(name):
     """'Bb', 'Cm7', 'F7/C', 'G7/B' -> (root pc, quality, bass pc)."""
     m = re.fullmatch(r'([A-G](?:#|b|♯|♭)?)([^/]*)(?:/([A-G](?:#|b|♯|♭)?))?', name)
-    if not m or m.group(2) not in QUALITIES:
+    quality = ALIASES.get(m.group(2), m.group(2)) if m else None
+    if not m or quality not in QUALITIES:
         raise PlanError(f'chord "{name}" not understood (qualities: '
                         + ', '.join(q or 'major' for q in QUALITIES) + '; slash bass like Bb/D)')
     root = parse_root(m.group(1))
-    return root, m.group(2), parse_root(m.group(3)) if m.group(3) else root
+    return root, quality, parse_root(m.group(3)) if m.group(3) else root
 
 
 def chord_pcs(name):
@@ -105,7 +118,7 @@ def candidates(pcs, bass):
     out = []
     for root in range(12):
         for q, tones in QUALITIES.items():
-            if {(root + i) % 12 for i in tones} == pcs and q not in ('add9',):
+            if {(root + i) % 12 for i in tones} == pcs and q not in ('add9', '9', 'm9'):
                 name = NAMES[root] + q
                 out.append(name if bass is None or bass == root else f'{name}/{NAMES[bass]}')
     return out
@@ -115,7 +128,7 @@ def candidates(pcs, bass):
 
 class Song:
     def __init__(self, midi_path, plan):
-        self.notes, self.midi_key, self.midi_time, self.track_names = read_midi(midi_path)
+        self.notes, self.midi_key, self.midi_time, self.track_names, self.midi_bpm = read_midi(midi_path)
         self.plan = plan
         num, den = (int(x) for x in plan.get('time', self.midi_time or '4/4').split('/'))
         self.bpb, self.beat_q = num, F(4, den)            # beats per bar, beat length in quarters
@@ -136,11 +149,8 @@ class Song:
                 raise PlanError(f'voice "{v}" is not one of the voices ({", ".join(names)})')
         if int(plan.get('bars_per_line', 4)) < 1:
             raise PlanError('bars_per_line must be 1 or more')
-        self.chords = {}
-        for ref, name in plan.get('chords', {}).items():
-            name = name.replace('♭', 'b').replace('♯', '#')
-            parse_chord(name)
-            self.chords[self.beat_of(ref)] = name
+        self.chords = self.chord_map(plan.get('chords', {}))
+        self.lead_chords = self.chord_map(plan['lead_chords']) if 'lead_chords' in plan else self.chords
         self.events = {}
         self.warnings, self.editorial = [], []
         self._build_voices()
@@ -150,9 +160,18 @@ class Song:
         for v in self.events:
             self.events[v] = fill_rests(self.events[v], self.start, self.end)
         self._editorial()
-        for b in self.chords:
-            if not self.start <= b < self.end:
-                raise PlanError(f'chord {self.chords[b]} at {self.ref(b)} is outside the song')
+        for chords in (self.chords, self.lead_chords):
+            for b in chords:
+                if not self.start <= b < self.end:
+                    raise PlanError(f'chord {chords[b]} at {self.ref(b)} is outside the song')
+
+    def chord_map(self, chords):
+        out = {}
+        for ref, name in chords.items():
+            name = name.replace('♭', 'b').replace('♯', '#')
+            parse_chord(name)
+            out[self.beat_of(ref)] = name
+        return out
 
     def default_one(self):
         """As in choir-lead-sheet: the key note between the G below middle C and the F sharp above."""
@@ -214,7 +233,7 @@ class Song:
                 if x[2] is not None and a <= x[0] <= z:
                     x[2] += shift
             word = {12: 'raised an octave', -12: 'lowered an octave'}.get(shift, f'moved {shift} semitones')
-            self.editorial.append(f'{e["voice"]} {word} from {self.spoken(a)} to {self.spoken(z)}.')
+            self.editorial.append(({e['voice']}, f'{e["voice"]} {word} from {self.spoken(a)} to {self.spoken(z)}.'))
         hold = self.plan.get('hold_through_rests', [])
         for v in hold:
             out = []
@@ -232,8 +251,8 @@ class Song:
                 out.append(x)
             self.events[v] = out
         if hold:
-            self.editorial.append(f'Where {"/".join(hold)} fall silent within a bar under unchanged '
-                                  'harmony, the previous note is held.')
+            self.editorial.append((set(hold), f'Where {"/".join(hold)} fall silent within a bar under '
+                                  'unchanged harmony, the previous note is held.'))
 
     # ---------- numbered notation ----------
     def number(self, p, voice):
@@ -379,19 +398,73 @@ def analyse(song):
         back = song.read_back(v, toks[v])
         if normalise(back) != normalise(song.events[v]):
             errors.append(f'{v}: the numbers do not read back as the MIDI notes')
+    if not errors:
+        errors += place_lyrics(song, toks)[1]
     warnings = list(song.warnings)
-    names = sorted(song.chords.items())
+    warnings += chord_warnings(song, song.chords, '')
+    if song.lead_chords is not song.chords:
+        warnings += chord_warnings(song, song.lead_chords, 'lead sheet ')
+    return toks, errors, warnings
+
+
+def chord_warnings(song, chords, label):
+    """Chord tones no voice sings during the chord; notes outside the chord on its first beat."""
+    warnings = []
+    names = sorted(chords.items())
     for i, (b, name) in enumerate(names):
         nxt = names[i + 1][0] if i + 1 < len(names) else song.end
         tones = chord_pcs(name)
         sung = {p % 12 for ev in song.events.values() for s, d, p in ev if p is not None and s < nxt and s + d > b}
         first = {p % 12 for ev in song.events.values() for s, d, p in ev if p is not None and s <= b < s + d}
         if tones - sung:
-            warnings.append(f'{song.ref(b)} {name}: no voice sings ' + ', '.join(NAMES[x] for x in sorted(tones - sung)))
+            warnings.append(f'{label}{song.ref(b)} {name}: no voice sings ' + ', '.join(NAMES[x] for x in sorted(tones - sung)))
         if first - tones:
-            warnings.append(f'{song.ref(b)} {name}: on the beat the voices also sing '
+            warnings.append(f'{label}{song.ref(b)} {name}: on the beat the voices also sing '
                             + ', '.join(NAMES[x] for x in sorted(first - tones)))
-    return toks, errors, warnings
+    return warnings
+
+
+def place_lyrics(song, toks):
+    """Words under the tune: {stanza: [(beat, offset in the beat, syllable, joined to the one before)]}
+    and failures. Each sung note of a bar takes one syllable; `_` marks a note that continues one."""
+    tune = song.plan.get('tune', song.voices[0]['name'])
+    placed, errors = {}, []
+    if tune not in toks:
+        return placed, [f'tune "{tune}" is not one of the voices'] if song.plan.get('lyrics') else []
+    first = int(song.start // song.bpb) * song.bpb
+    bars = []
+    for bar in range(first, int(song.end), song.bpb):
+        heads = []
+        for b in sorted(toks[tune]):
+            if bar <= b < bar + song.bpb:
+                off = F(0)
+                for t in toks[tune][b]:
+                    size = F(1, 2 ** len(re.search('_*$', t).group()))
+                    if re.match(r'[#b]?[1-7]', t):
+                        heads.append((b, off + size / 2))
+                    off += size
+        bars.append(heads)
+    for stanza, text in sorted(song.plan.get('lyrics', {}).items()):
+        out, joined = [], False
+        words = [w for w in text.split('|')]
+        if words and not words[-1].strip():
+            words.pop()
+        for i, (heads, bar_text) in enumerate(zip(bars, words)):
+            syl = []
+            for tok in re.findall(r'"[^"]*"|\S+', bar_text):
+                if tok == '--':
+                    joined = True
+                    continue
+                syl.append((tok.strip('"'), joined)); joined = False
+            if len(syl) != len(heads):
+                errors.append(f'lyrics {stanza}, bar {song.bar_label(first + i * song.bpb)}: {len(syl)} '
+                              f'syllables for {len(heads)} sung notes (type _ for a note that continues a syllable)')
+                continue
+            out += [(b, off, w, j) for (b, off), (w, j) in zip(heads, syl) if w != '_']
+        if len(words) > len(bars):
+            errors.append(f'lyrics {stanza}: {len(words)} bars of words, the song has {len(bars)}')
+        placed[stanza] = out
+    return placed, errors
 
 
 def bar_table(song, toks):
@@ -405,12 +478,22 @@ def bar_table(song, toks):
     return '\n'.join(lines)
 
 
-def transcription(song, toks, voice):
-    """This voice in the choir-lead-sheet transcription format, with the chords bar by bar."""
+def transcription(song, toks, voice, lead=False):
+    """This voice in the transcription format, with the chords bar by bar. With lead=True, a whole
+    lead sheet: header, the plan's words for this voice, and notes for the player."""
     p = song.plan
     key = p['key'].replace('♭', 'b').replace('♯', '#')
     head = [f'title: {p.get("title", "Untitled").replace("%", "")}', f'key: {key}', f'one: {lily_pitch(int(song.voice(voice).get("one", song.one)))}',
             f'time: {song.bpb}/{int(4 / song.beat_q)}']
+    if lead:
+        head.insert(1, f'subtitle: {p.get("lead_subtitle", "Lead Sheet (Piano)")}')
+        for field in ('composer', 'poet', 'arranger'):
+            if p.get(field):
+                head.insert(2, f'{field}: {p[field].replace("%", "")}')
+        bpm = p.get('bpm', song.midi_bpm)
+        if bpm:
+            head.append(f'tempo: {round(bpm * int(4 / song.beat_q) / 4)}')     # in beats of the bottom number
+    chord_at = song.lead_chords if lead else song.chords
     bars, chords, current = [], [], None
     first = int(song.start // song.bpb) * song.bpb
     for bar_start in range(first, int(song.end), song.bpb):
@@ -418,17 +501,23 @@ def transcription(song, toks, voice):
         bars.append(' '.join(t for b in beats for t in toks[voice][b]))
         spans = []
         for b in beats:
-            if b in song.chords:
-                current = song.chords[b]
+            if b in chord_at:
+                current = chord_at[b]
             name = current or '-'
-            if spans and spans[-1][0] == name and b not in song.chords:
+            if spans and spans[-1][0] == name and b not in chord_at:
                 spans[-1][1] += 1
             else:
                 spans.append([name, 1])
         chords.append(' '.join(n if len(spans) == 1 else f'{n}*{k}' for n, k in spans))
     text = '\n'.join(head) + '\nmelody:\n' + ' | '.join(bars) + ' |\n'
-    if song.chords:
+    if chord_at:
         text += 'chords:\n' + ' | '.join(chords) + ' |\n'
+    if lead:
+        for n, words in sorted(p.get('lyrics', {}).items()):
+            text += f'lyrics {n}:\n{words}\n'
+        notes = [text for voices, text in song.editorial if voice in voices] + p.get('lead_notes', [])
+        if notes:
+            text += 'notes:\n' + '\n'.join(notes) + '\n'
     return text
 
 
@@ -456,7 +545,7 @@ FONT_PATHS = ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fon
               'C:/Windows/Fonts/DejaVuSans.ttf']
 
 
-def render_pdf(song, toks, pdf_path):
+def render_pdf(song, toks, pdf_path, per_line=None):
     from reportlab.pdfgen import canvas
     from reportlab.lib.pagesizes import A4, LETTER
     from reportlab.lib.utils import simpleSplit
@@ -481,11 +570,11 @@ def render_pdf(song, toks, pdf_path):
     W, H = {'A4': A4, 'Letter': LETTER}[plan.get('paper', 'A4')]
     c = canvas.Canvas(pdf_path, pagesize=(W, H))
     c.setTitle(plan.get('title', 'Score'))
-    LM, RM, label_w = 46, 30, 0
     names = [v['name'] for v in song.voices]
     fs = float(plan.get('font_size', 12.5))
+    LM, RM = max(46, 30 + max(pdfmetrics.stringWidth(n, B, fs * 0.76) for n in names)), 30
     rowh = fs * 1.45
-    per_line = int(plan.get('bars_per_line', 4))
+    per_line = per_line or int(plan.get('bars_per_line', 4))
     first_bar = int(song.start // song.bpb) * song.bpb
     lines, b = [], song.start
     bar = first_bar + (song.bpb if song.pickup else 0)
@@ -494,7 +583,51 @@ def render_pdf(song, toks, pdf_path):
         lines.append((b, z)); b = z; bar = z
     width_beats = max(z - a for a, z in lines)
     beatw = (W - LM - RM) / float(width_beats)
-    sysh = fs * 1.3 + len(names) * rowh + fs * 0.8
+    placed, _ = place_lyrics(song, toks)
+    tune = plan.get('tune', names[0])
+    lyrh = fs * 0.95
+
+    def beat_starts(a, z):
+        """x of each beat of a line, from LM: equal beats, widened where words, notes or chords need room."""
+        n = int(z - a)
+        need = [0.0] * n
+        for v in names:
+            for bt, tk in toks[v].items():
+                if a <= bt < z:
+                    i = int(bt - a)
+                    need[i] = max(need[i], len(tk) * fs * 0.72)
+        names_at = sorted((float(b - a), chord_text(name)) for b, name in song.chords.items() if a <= b < z)
+        for (p, name), (q, _) in zip(names_at, names_at[1:] + [(float(z - a), '')]):
+            for i in range(int(p), int(q)):
+                need[i] = max(need[i], (pdfmetrics.stringWidth(name, B, fs * 0.69) + fs * 0.5) / (q - p))
+        for stanza in placed.values():
+            here = [(float(b - a + off), pdfmetrics.stringWidth(w, R, fs * 0.68), j)
+                    for b, off, w, j in stanza if a <= b < z]
+            for (p, w1, _), (q, w2, j) in zip(here, here[1:]):
+                gap = (w1 + w2) / 2 + fs * (0.9 if j else 0.4)
+                for i in range(int(p), min(int(q) + 1, n)):
+                    need[i] = max(need[i], gap / (q - p))
+        avail = beatw * n
+        if sum(need) > avail:
+            raise RoomError(f'bar {song.bar_label(a)}: the words and notes of this line need more room: '
+                            'lower bars_per_line or font_size')
+        width = avail / n
+        while True:     # beats that need more keep it; the others share what is left equally
+            wide = [x for x in need if x > width]
+            new = (avail - sum(wide)) / (n - len(wide)) if len(wide) < n else width
+            if abs(new - width) < 1e-6:
+                break
+            width = new
+        starts = [0.0]
+        for x in need:
+            starts.append(starts[-1] + max(x, width))
+        return starts
+
+    def at(starts, a, pos):
+        """x of a position (in beats from the start of the song) on the line that starts at a."""
+        i = min(int(pos - a), len(starts) - 2)
+        return LM + starts[i] + float(pos - a - i) * (starts[i + 1] - starts[i])
+    sysh = fs * 1.3 + len(names) * rowh + len(placed) * lyrh * 1.15 + fs * 0.8
     # header
     key_name = chord_text(re.sub('♭', 'b', plan['key']))
     y = H - 46
@@ -515,14 +648,33 @@ def render_pdf(song, toks, pdf_path):
 
     hold_dash = plan.get('hold_mark', 'dot') == 'dash'
     for li, (a, z) in enumerate(lines):
-        rows = [y - fs * 1.3 - i * rowh for i in range(len(names))]
+        rows, yy = [], y - fs * 1.3
+        starts = beat_starts(a, z)
+        for v in names:
+            rows.append(yy)
+            yy -= rowh
+            if v == tune:
+                for k, stanza in enumerate(sorted(placed)):
+                    ly_ = rows[-1] - fs * 1.4 - k * lyrh
+                    c.setFont(R, fs * 0.68)
+                    if len(placed) > 1:
+                        c.drawRightString(LM - 10, ly_, f'{stanza}.')
+                    prev_x = None
+                    for b, off, word, joined in placed[stanza]:
+                        if a <= b < z:
+                            x = at(starts, a, b + off)
+                            c.drawCentredString(x, ly_, word)
+                            if joined and prev_x is not None:
+                                c.drawCentredString((prev_x + x) / 2, ly_, '-')
+                            prev_x = x
+                    yy -= lyrh * 1.15
         if y - sysh < 40:
             raise PlanError('the song does not fit on one page: raise bars_per_line, or lower font_size')
         # chords and bar number
         for bt in range(int(a), int(z)):
             if F(bt) in song.chords:
                 c.setFont(B, fs * 0.69); c.setFillColorRGB(0.55, 0.12, 0.1)
-                c.drawString(LM + (bt - float(a)) * beatw + beatw / 2 - 4, y, chord_text(song.chords[F(bt)]))
+                c.drawString(at(starts, a, bt + F(1, 2)) - 4, y, chord_text(song.chords[F(bt)]))
                 c.setFillColorRGB(0, 0, 0)
         if li:
             c.setFont(R, 6.5); c.setFillColorRGB(.45, .45, .45)
@@ -531,14 +683,15 @@ def render_pdf(song, toks, pdf_path):
             yy = rows[vi]
             c.setFont(B, fs * 0.76); c.drawRightString(LM - 10, yy, v)
             for bt in [x for x in sorted(toks[v]) if a <= x < z]:
-                bx = LM + float(bt - a) * beatw
+                bw = starts[int(bt - a) + 1] - starts[int(bt - a)]
+                bx = LM + starts[int(bt - a)]
                 heads = []
                 for tok in toks[v][bt]:
                     m = re.fullmatch(r"([#b]?)([0-7]|\.)('*|,*)(_*)", tok)
                     acc, glyph, marks, lines_ = m.groups()
                     size = 1 / 2 ** len(lines_)
                     off = sum(1 / 2 ** len(re.search('_*$', t).group()) for t in toks[v][bt][:len(heads)])
-                    cx = bx + (off + size / 2) * beatw
+                    cx = bx + (off + size / 2) * bw
                     heads.append((cx, len(lines_)))
                     if glyph == '.':
                         if size == 1 and hold_dash:
@@ -571,10 +724,10 @@ def render_pdf(song, toks, pdf_path):
         c.line(LM - 4, top, LM - 4, bot)
         for bt in range(int(a) + 1, int(z) + 1):
             if bt % song.bpb == 0 or bt == song.end:
-                x = LM + (bt - float(a)) * beatw
+                x = LM + starts[int(bt - a)]
                 c.line(x, top, x, bot)
         if z == song.end:
-            xe = LM + float(z - a) * beatw
+            xe = LM + starts[-1]
             c.setLineWidth(2.2); c.line(xe + 3, top, xe + 3, bot)
         y -= sysh
     # chord key and notes
@@ -599,7 +752,7 @@ def render_pdf(song, toks, pdf_path):
              f'{hold} on a beat = hold one more beat; · in an underlined group = hold for that part; '
              'one underline = ½ beat, two = ¼ beat; 0 = rest. Chords are marked where they change.']
     notes += [f'{v["name"]}: the unmarked 1 is {pitch_name(int(v["one"]))}.' for v in song.voices if 'one' in v]
-    notes += song.editorial + plan.get('notes', [])
+    notes += [text for _, text in song.editorial] + plan.get('notes', [])
     c.setFont(R, 7); c.setFillColorRGB(.25, .25, .25)
     out_lines = [l for t in notes for l in simpleSplit(t, R, 7, W - RM - LM + 20)]
     for i, t in enumerate(out_lines):
@@ -616,8 +769,8 @@ def sym_numbers(text, sharp, flat):
 # ---------- commands ----------
 
 def cmd_inspect(path):
-    notes, key, time, names = read_midi(path)
-    print(f'key signature: {key or "none"}   time signature: {time or "none"}')
+    notes, key, time, names, bpm = read_midi(path)
+    print(f'key signature: {key or "none"}   time signature: {time or "none"}   tempo: {bpm or "none"}')
     for (t, ch), ns in sorted(notes.items()):
         poly = max(sum(1 for s2, d2, _ in ns if s2 <= s < s2 + d2) for s, _, _ in ns)
         print(f'track {t} "{names[t]}" channel {ch}: {len(ns)} notes, {pitch_name(min(n[2] for n in ns))}'
@@ -638,7 +791,7 @@ def major_key(midi_key):
 def cmd_draft(path, plan_path):
     if os.path.exists(plan_path):
         sys.exit(f'refusing to overwrite {plan_path}')
-    notes, key, time, names = read_midi(path)
+    notes, key, time, names, _ = read_midi(path)
     tracks = sorted(notes)
     plan = {'title': os.path.splitext(os.path.basename(path))[0], 'key': major_key(key),
             'time': time or '4/4', 'pickup_beats': 0, 'voices': []}
@@ -689,6 +842,110 @@ def report(song):
     return toks, errors
 
 
+def cmd_listen(midi_path, plan_path, out):
+    """Listening and practice files, made from the numbers on the page (read back), edits included."""
+    if os.path.isdir(out) and os.listdir(out):
+        sys.exit(f'refusing: {out} already holds files; use a new folder for each version')
+    song = load(midi_path, plan_path)
+    toks, errors = report(song)
+    if errors:
+        sys.exit('FAIL: nothing written')
+    lines = {v['name']: song.read_back(v['name'], toks[v['name']]) for v in song.voices}
+    bpm = song.plan.get('bpm', song.midi_bpm) or 90
+    name = re.sub(r'[^\w.-]+', '-', song.plan.get('title', 'score')).strip('-') or 'score'
+    os.makedirs(out, exist_ok=True)
+    made = []
+    for focus in [None] + [v['name'] for v in song.voices]:
+        mid = listening_midi(song, lines, bpm, focus)
+        path = os.path.join(out, f'{name}-choir.mid' if focus is None else f'{name}-practice-{focus}.mid')
+        mid.save(path); made.append(path)
+    print(f'OK: {made[0]} (all voices and the chords) and {len(made) - 1} practice files, one voice '
+          'loud and the others soft; made from the numbers on the page')
+
+
+def listening_midi(song, lines, bpm, focus=None, tpb=480):
+    """One track per voice (choir sound) and a soft piano track of the chords. With focus, that
+    voice sings loud in the middle and the others soft at the sides."""
+    mid = mido.MidiFile(type=1, ticks_per_beat=tpb)
+    meta = mido.MidiTrack()
+    key = song.plan['key'].replace('♭', 'b').replace('♯', '#')
+    meta.append(mido.MetaMessage('key_signature', key=key, time=0))
+    meta.append(mido.MetaMessage('time_signature', numerator=song.bpb, denominator=int(4 / song.beat_q), time=0))
+    meta.append(mido.MetaMessage('set_tempo', tempo=mido.bpm2tempo(bpm), time=0))
+    mid.tracks.append(meta)
+    q = song.beat_q * tpb                                    # ticks per beat of the bottom number
+
+    def track(title, channel, program, pan, notes):
+        tr = mido.MidiTrack()
+        tr.append(mido.MetaMessage('track_name', name=title, time=0))
+        tr.append(mido.Message('program_change', channel=channel, program=program, time=0))
+        tr.append(mido.Message('control_change', channel=channel, control=10, value=pan, time=0))
+        msgs = []
+        for s, d, p, vel in notes:
+            msgs.append((round((s - song.start) * q), 1, mido.Message('note_on', channel=channel, note=p, velocity=vel)))
+            msgs.append((round((s + d - song.start) * q), 0, mido.Message('note_off', channel=channel, note=p, velocity=0)))
+        now = 0
+        for tick, _, msg in sorted(msgs, key=lambda x: (x[0], x[1])):
+            tr.append(msg.copy(time=tick - now)); now = tick
+        mid.tracks.append(tr)
+
+    n = len(song.voices)
+    for i, v in enumerate(song.voices):
+        loud = focus is None or v['name'] == focus
+        vel = 100 if focus and loud else (80 if loud else 40)
+        pan = 64 if focus is None or loud else (20 if i < n / 2 else 108)
+        if focus is None:
+            pan = round(24 + 80 * i / max(n - 1, 1))
+        track(v['name'], i, 52, pan, [(s, d, p, vel) for s, d, p in lines[v['name']] if p is not None])
+    chords = sorted(song.chords.items())
+    if chords:
+        notes = []
+        for j, (b, name) in enumerate(chords):
+            end = chords[j + 1][0] if j + 1 < len(chords) else song.end
+            root, quality, bass = parse_chord(name)
+            notes.append((b, end - b, 36 + bass, 50))
+            notes += [(b, end - b, 48 + (root + iv) % 12 + (12 if (root + iv) % 12 < 5 else 0), 45)
+                      for iv in QUALITIES[quality]]
+        track('Chords (piano)', n, 0, 64, notes)
+    return mid
+
+
+def cmd_lead(midi_path, plan_path, out):
+    """The tune as a lead sheet: transcription, LilyPond file, and (with LilyPond) the engraved PDF."""
+    import numbered_to_ly, engrave
+    if os.path.isdir(out) and os.listdir(out):
+        sys.exit(f'refusing: {out} already holds files; use a new folder for each version')
+    song = load(midi_path, plan_path)
+    toks, errors = report(song)
+    if errors:
+        sys.exit('FAIL: nothing written')
+    tune = song.plan.get('tune', song.voices[0]['name'])
+    if tune not in toks:
+        raise PlanError(f'tune "{tune}" is not one of the voices')
+    text = transcription(song, toks, tune, lead=True)
+    try:
+        ly, table, errs = numbered_to_ly.build(text)
+    except numbered_to_ly.TranscriptionError as e:
+        raise PlanError(str(e))
+    print('\n'.join(table))
+    for e in errs:
+        print('FAIL:', e)
+    if errs:
+        sys.exit('FAIL: nothing written (fix the words in the plan, bar by bar)')
+    os.makedirs(out, exist_ok=True)
+    name = re.sub(r'[^\w.-]+', '-', song.plan.get('title', 'score')).strip('-') or 'score'
+    base = os.path.join(out, name + '-lead')
+    with open(base + '.txt', 'x', encoding='utf-8') as f:
+        f.write(text)
+    with open(base + '.ly', 'x', encoding='utf-8') as f:
+        f.write(ly)
+    print(f'OK: {base}.txt and {base}.ly; the tune ({tune}) reads back as its MIDI notes')
+    if shutil.which('lilypond'):
+        engrave.engrave(base + '.ly', out)
+    else:
+        print('LilyPond is not installed: engrave the .ly with engrave.py once it is')
+
+
 def main(argv=None):
     a = argv if argv is not None else sys.argv[1:]
     try:
@@ -701,6 +958,10 @@ def main(argv=None):
             if not errors:
                 print(bar_table(song, toks))
             sys.exit(1 if errors else 0)
+        if a[:1] == ['listen'] and len(a) == 4:
+            return cmd_listen(*a[1:])
+        if a[:1] == ['lead'] and len(a) == 4:
+            return cmd_lead(*a[1:])
         if a[:1] == ['render'] and len(a) == 4:
             out = a[3]
             if os.path.isdir(out) and os.listdir(out):
@@ -711,8 +972,18 @@ def main(argv=None):
             os.makedirs(out, exist_ok=True)
             name = re.sub(r'[^\w.-]+', '-', song.plan.get('title', 'score')).strip('-') or 'score'
             pdf = os.path.join(out, name + '.pdf')
+            # without bars_per_line in the plan, the most bars per line (up to 4) whose words fit
+            tries = [None] if 'bars_per_line' in song.plan else [4, 3, 2, 1]
             try:
-                render_pdf(song, toks, pdf)
+                for n in tries:
+                    try:
+                        render_pdf(song, toks, pdf, n)
+                        break
+                    except RoomError:
+                        if n == tries[-1]:
+                            raise
+                if n and n < 4:
+                    print(f'NOTE: {n} bars per line, so the words fit')
             except PlanError:
                 if os.path.exists(pdf):
                     os.remove(pdf)                       # our own partial output, in our new folder
