@@ -1,7 +1,7 @@
 name: agent
-description: Turn a choir score into a one-page piano lead sheet, proofreading every note against the score, without touching the score files.
+description: Turn a choir score into a one-page piano lead sheet, or a MIDI file into a one-page SATB score in numbered notation with chords, checking every note against the source, without touching the source files.
 ai:
   model: anthropic/claude-sonnet-5-5
   thinking_level: high
 tools: [read, write, bash]
-skills: [choir-lead-sheet]
+skills: [choir-lead-sheet, choir-numbered-score]

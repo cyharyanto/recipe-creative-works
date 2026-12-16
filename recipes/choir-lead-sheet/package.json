@@ -1,7 +1,7 @@
 {
   "name": "choir-lead-sheet",
   "version": "0.0.0",
-  "description": "Turn a choir score into a one-page piano lead sheet, melody, chords and words, with every note proofread against the score.",
+  "description": "Turn a choir score into a one-page piano lead sheet, melody, chords and words, with every note proofread against the score; and the reverse, a MIDI file into a one-page SATB score in numbered notation with chords.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

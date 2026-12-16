@@ -62,7 +62,7 @@ Summarise the worked example in a few lines and link it: [four choir scores to p
 
 ## Step 3. Ask what work they want
 
-Lead sheet; chord chart only; check an existing sheet; correct a sheet after rehearsal; transpose; something else. Pick the steps that the work needs. Skip none of the safety and proofreading steps.
+Lead sheet; chord chart only; check an existing sheet; correct a sheet after rehearsal; transpose; something else. For the reverse, a MIDI file to an SATB score in numbered notation, use the choir-numbered-score skill. Pick the steps that the work needs. Skip none of the safety and proofreading steps.
 
 ## Step 4. Inventory and manual
 

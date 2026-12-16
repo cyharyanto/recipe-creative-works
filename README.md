@@ -21,7 +21,7 @@ All you need is an AI app that supports **skills** (Claude or Codex, for example
 | Recipe | What it does | Tested on |
 |---|---|---|
 | [Photo set editing](recipes/photo-set-editing/skills/photo-set-editing/SKILL.md) | Turns a set of photos into a consistent, shareable set that tells its story, without touching the originals. Worked example: event photos from two cameras, edited through Photoshop and Camera Raw. | Windows 11, Photoshop 2027, Camera Raw 19, run from WSL |
-| [Choir lead sheet](recipes/choir-lead-sheet/skills/choir-lead-sheet/SKILL.md) | Turns a choir score in numbered notation into a one-page piano lead sheet, melody, chords and words, with every note proofread against the score. Worked example: four choir scores in numbered notation, engraved with LilyPond. | Ubuntu 24.04, LilyPond 2.24.3 |
+| [Choir lead sheet](recipes/choir-lead-sheet/skills/choir-lead-sheet/SKILL.md) | Turns a choir score in numbered notation into a one-page piano lead sheet, melody, chords and words, with every note proofread against the score. Worked example: four choir scores in numbered notation, engraved with LilyPond. [The reverse](recipes/choir-lead-sheet/skills/choir-numbered-score/SKILL.md): a MIDI file to a one-page SATB score in numbered notation, with chords and a chord key. Worked example: a hymn tune from a LilyPond MIDI. | Ubuntu 24.04, LilyPond 2.24.3, reportlab 5.0 |
 
 ## How to use it
 

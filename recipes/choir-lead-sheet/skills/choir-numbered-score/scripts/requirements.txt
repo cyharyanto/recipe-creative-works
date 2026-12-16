@@ -1,0 +1,3 @@
+# Python packages for the helper scripts (install in a virtual environment).
+mido
+reportlab
