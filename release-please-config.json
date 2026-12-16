@@ -9,6 +9,13 @@
       "extra-files": [
         { "type": "generic", "path": "skills/photo-set-editing/SKILL.md" }
       ]
+    },
+    "recipes/choir-lead-sheet": {
+      "release-type": "node",
+      "component": "choir-lead-sheet",
+      "extra-files": [
+        { "type": "generic", "path": "skills/choir-lead-sheet/SKILL.md" }
+      ]
     }
   }
 }

@@ -1,0 +1,15 @@
+{
+  "name": "choir-lead-sheet",
+  "version": "0.0.0",
+  "description": "Turn a choir score into a one-page piano lead sheet, melody, chords and words, with every note proofread against the score.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cyharyanto/recipe-creative-works.git",
+    "directory": "recipes/choir-lead-sheet"
+  },
+  "pi": {
+    "agents": ["agents/*.yaml"],
+    "skills": ["skills/**/SKILL.md"]
+  }
+}

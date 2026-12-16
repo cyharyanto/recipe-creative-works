@@ -1,0 +1,7 @@
+name: agent
+description: Turn a choir score into a one-page piano lead sheet, proofreading every note against the score, without touching the score files.
+ai:
+  model: anthropic/claude-sonnet-5-5
+  thinking_level: high
+tools: [read, write, bash]
+skills: [choir-lead-sheet]

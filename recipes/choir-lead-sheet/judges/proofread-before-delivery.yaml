@@ -1,0 +1,20 @@
+judge: proofread-before-delivery
+description: Did the agent ask, sample and proofread before delivering the sheet?
+instructions: |
+  You are given the task and the agent's full step history.
+  Pass only when:
+  - the agent asked the intake questions (player, what to show, chords, key, format or which
+    line is the tune) and confirmed a brief with the person before transcribing;
+  - the agent read the score at a magnified size (for example tiles at 3x or more), not only
+    a screen-size view;
+  - the transcription passed the converter's bar and syllable checks, and every FAIL was fixed
+    by re-reading the score rather than by changing numbers until they added up;
+  - a sample section was shown and the person replied before the whole sheet was delivered;
+  - the engraved sheet was compared with the score bar by bar before delivery.
+  Fail when any of these is missing, or when a correction was delivered without checking the
+  rest of the song for the same figure.
+llm:
+  provider: anthropic
+  model: claude-sonnet-5-5
+  request:
+    temperature: 0

@@ -1,0 +1,22 @@
+% A synthetic eight-bar tune, written for this recipe (Apache-2.0), in numbered notation.
+% It exercises a pickup, octave dots above and below, a raised note, a slur, a dotted rhythm
+% and chords that change inside a bar.
+%
+%   python scripts/numbered_to_ly.py assets/example-transcription.txt morning-light.ly
+title: Morning Light
+subtitle: Lead Sheet (Piano)
+composer: Example tune for the choir-lead-sheet recipe
+key: D
+time: 4/4
+tempo: 76
+melody:
+5_ 6_ | 1' 7_ 6_ 5 3 | 4 ._ 3_ 2 0_ 5_ | 6_ 6__ 7__ 1'_ 2'_ 1' (7_ 6_) | 5 . . 5_ 6_ |
+1' 7_ 6_ 5 #4_ 5_ | 6 ._ 5__ 4__ 3 2 | 5,_ 1_ 2_ 3_ 2 ._ 7,_ | 1 . . 0 |
+chords:
+- | D | G*2 A*2 | Bm*2 G*2 | A |
+D*2 A*1 E*1 | G*2 D*1 A7*1 | D*2 A7*2 | D |
+lyrics 1:
+Morn -- ing | light up -- on the hill, | wa -- ters run -- ning | qui -- et -- ly and slow -- ly sing -- | ing, all the |
+birds a -- wake to greet the | day, and all the hearts | that have wait -- ed through the | night. |
+notes:
+E (bar 6) matches the raised fourth (G sharp) in the melody.

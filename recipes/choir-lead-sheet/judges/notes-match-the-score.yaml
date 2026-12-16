@@ -1,0 +1,14 @@
+judge: notes-match-the-score
+description: Does every note of the lead sheet match the score in pitch, octave, accidental and rhythm?
+instructions: |
+  You are given magnified images of the score's melody line and the engraved lead sheet.
+  Compare them bar by bar. For each note check the pitch, its octave (dots above or below a
+  number in numbered notation), any accidental, and its length; check ties, rests, repeats
+  and endings, and that each syllable sits under the note the score gives it.
+  Pass when every bar matches. Fail on any mismatch, and name the bar and what differs.
+  Ignore layout: line breaks, spacing and chord symbol style.
+llm:
+  provider: anthropic
+  model: claude-sonnet-5-5
+  request:
+    temperature: 0
