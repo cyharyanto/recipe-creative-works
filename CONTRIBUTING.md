@@ -37,6 +37,7 @@ Everything you submit is public and permanent (see "Everything here is public" i
 - Fill in the template ([.github/pull_request_template.md](.github/pull_request_template.md)) in your own voice.
 - Title the pull request as a Conventional Commit, for example `feat(photo-set-editing): look first` or `fix: …`. Pull requests are squash-merged, so the title becomes the commit on `main`.
 - Release Please turns those titles into versions and changelogs in a release pull request. Merging it publishes each released recipe with one ready-to-upload ZIP per skill.
+- Each recipe has its own version. A new recipe starts at `0.0.0` (in its `package.json`, its `SKILL.md` and `.release-please-manifest.json`) and its first release is `0.1.0`; later `feat` titles raise the middle number and `fix` titles the last.
 
 ## Checklist
 
