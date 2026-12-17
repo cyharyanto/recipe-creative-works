@@ -46,7 +46,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install pytest skills-ref $(printf -- '-r %s ' recipes/*/skills/*/scripts/requirements.txt)
           npm ci --prefix tools
-      # The choir-lead-sheet tests engrave with LilyPond; without it they are skipped.
+      # The choir-music tests engrave with LilyPond; without it they are skipped.
       - name: Install LilyPond
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends lilypond poppler-utils
       - name: Run all checks

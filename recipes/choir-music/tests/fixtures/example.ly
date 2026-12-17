@@ -3,7 +3,7 @@
 \header {
   title = "Morning Light"
   subtitle = "Lead Sheet (Piano)"
-  composer = "Example tune for the choir-lead-sheet recipe"
+  composer = "Example tune for the choir-music recipe"
   tagline = ##f
 }
 \paper {
@@ -53,6 +53,7 @@ wordsA = \lyricmode {
     \context { \Lyrics \override LyricSpace.minimum-distance = #1.6
                 \override LyricHyphen.minimum-distance = #0.8 }
   }
+  \midi { }
 }
 \markup \vspace #1.5
 \markup \small \column {

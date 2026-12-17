@@ -63,7 +63,7 @@ Rules the script applies:
 
 One bar of chords per melody bar, separated by `|`. Chords in a bar share its length equally; `*beats` sets a length (`Am*1 Am/G*1 D*2`). `-` is "no chord" (use it for a pickup).
 
-Known qualities: major (none), `m`, `7`, `m7`, `maj7`, `dim`, `dim7`, `aug`, `sus4`, `sus2`, `7sus4`, `6`, `m6`, `9`, `add9`, `m9`; slash chords such as `Bb/D`.
+Known qualities: major (none), `m`, `7`, `m7`, `maj7`, `dim`, `dim7`, `m7b5`, `aug`, `sus4`, `sus2`, `7sus4`, `6`, `m6`, `9`, `add9`, `m9`; slash chords such as `Bb/D`.
 
 ## Lyrics
 
