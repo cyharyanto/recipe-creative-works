@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Needs file access, a shell, Python 3.10+ with Pillow, and LilyPond 2.24 or newer (poppler-utils for previews). Tested only on Ubuntu 24.04 with LilyPond 2.24.3.
 metadata:
   repository: "https://github.com/cyharyanto/recipe-creative-works"
-  version: "0.0.0" # x-release-please-version
+  version: "0.1.0" # x-release-please-version
 ---
 
 # Choir score to lead sheet: a test-first recipe
