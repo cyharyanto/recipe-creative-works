@@ -349,6 +349,28 @@ def test_a_lead_sheet_typed_as_numbers_gives_a_melody_score(tmp_path):
     assert code == 0, text
 
 
+def test_the_tempo_counts_beats_of_the_bottom_number(tmp_path):
+    src = tmp_path / 'six.txt'
+    src.write_text('title: Six\nkey: F\ntime: 6/8\ntempo: 120\nmelody:\n1 2 3 4 5 6 | 5 . . . . . |\n')
+    code, text = assemble(tmp_path / 'out', f'Melody={src}')
+    assert code == 0, text
+    plan = json.loads((tmp_path / 'out' / 'Six-plan.json').read_text())
+    assert plan['bpm'] == 60                                # 120 eighths a minute = 60 quarters
+    tempo = next(m.tempo for m in mido.MidiFile(tmp_path / 'out' / 'Six.mid').tracks[0] if m.type == 'set_tempo')
+    assert round(mido.tempo2bpm(tempo)) == 60
+
+
+def test_a_chord_between_beats_is_refused():
+    with pytest.raises(mtn.PlanError, match='chords start on a beat'):
+        song(example_plan(chords={'1:1': 'Bb', '1:2.5': 'C'}))
+
+
+def test_a_half_diminished_chord_reaches_the_lead_sheet():
+    root, suffix, slash = numbered_to_ly.parse_chord('Bm7b5')
+    assert (root, suffix, slash) == ('b', ':m7.5-', '')
+    assert mtn.chord_pcs('Bm7b5') == {11, 2, 5, 9}
+
+
 def test_a_lone_last_bar_joins_the_line_before():
     s = song()                                              # pickup, bars 1 to 3, and a 2-beat last bar
     assert mtn.score_lines(s, 4) == [(s.start, s.end)]

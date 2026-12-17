@@ -131,7 +131,7 @@ def main(argv=None):
             sys.exit(f'FAIL: {name} has other bar lengths than {parts[0][0]}; read both again at the bars that differ')
     num, den = time0
     unit = F(1, den)
-    bpm = int(header['tempo']) * den // 4 if header.get('tempo', '').isdigit() else 90
+    bpm = round(int(header['tempo']) * 4 / den) if header.get('tempo', '').isdigit() else 90   # tempo counts beats of the bottom number
     mid = mido.MidiFile(type=1, ticks_per_beat=TPB)
     meta = mido.MidiTrack()
     meta.append(mido.MetaMessage('key_signature', key=key_name(key0), time=0))

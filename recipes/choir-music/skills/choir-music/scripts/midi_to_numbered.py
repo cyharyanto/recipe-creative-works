@@ -170,7 +170,10 @@ class Song:
         for ref, name in chords.items():
             name = name.replace('♭', 'b').replace('♯', '#')
             parse_chord(name)
-            out[self.beat_of(ref)] = name
+            beat = self.beat_of(ref)
+            if beat % 1:
+                raise PlanError(f'chord {name} at {ref}: chords start on a beat (the score marks them per beat)')
+            out[beat] = name
         return out
 
     def default_one(self):
