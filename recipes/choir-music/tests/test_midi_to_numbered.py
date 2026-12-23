@@ -438,3 +438,13 @@ def test_words_under_the_tune_need_a_syllable_or_underscore_for_every_note():
     held = song(example_plan(lyrics={'1': 'Eve _ | light is fad -- | ing on the hill; | qui -- et -- ly we | rest. |'}))
     placed, errors = mtn.place_lyrics(held, tokens(held))
     assert errors == [] and len(placed['1']) == 13 and 'ning' not in [w for _, _, w, _ in placed['1']]
+
+
+def test_a_triplet_plays_three_notes_in_the_time_of_two_and_a_fermata_as_written():
+    import numbered_to_ly as conv
+    import transcription_to_midi as t2m
+    melody = conv.Melody(conv.tokenize_music(['1 3{ 2_ 3_ 4_ } 5^ . |']), conv.Key('C'), F(1), F(1, 4))
+    assert melody.errors == []
+    notes, heads, end = t2m.notes(melody)
+    assert [(s, d) for s, d, _ in notes] == [(0, 1), (1, F(1, 3)), (F(4, 3), F(1, 3)), (F(5, 3), F(1, 3)), (2, 2)]
+    assert end == 4 and heads == [[True] * 5]

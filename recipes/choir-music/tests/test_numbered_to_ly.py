@@ -174,3 +174,54 @@ def test_markup_and_labels_are_escaped():
     ly = build_ok(song('@"Verse\\1" ^"Men\\women" 1 . . . |'))
     assert '\\sectionLabel "Verse\\\\1"' in ly
     assert '\\italic "Men\\\\women"' in ly
+
+
+def test_a_triplet_is_three_notes_in_the_time_of_two():
+    text = song('1 3{ 2_ 3_ 4_ } 5 6 |', lyrics=['a b c d e f |'])
+    ly, table, errors = conv.build(text)
+    assert errors == []
+    assert melody_line(ly).startswith("bes4 \\tuplet 3/2 { c'8 d'8 es'8 } f'4 g'4 |")
+    assert table[1].split(' | ')[:4] == ['1', '4', '6', '6']
+
+
+def test_a_triplet_over_the_middle_of_the_bar_is_not_split_at_beat_three():
+    line = melody_line(build_ok(song('1 3{ 2 3 4 } 5 |')))
+    assert line.startswith("bes4 \\tuplet 3/2 { c'4 d'4 es'4 } f'4 |")
+
+
+def test_a_dot_inside_a_triplet_holds_its_note():
+    line = melody_line(build_ok(song('3{ 1 . 2 } 3 4 |')))
+    assert line.startswith("\\tuplet 3/2 { bes2 c'4 } d'4 es'4 |")
+
+
+@pytest.mark.parametrize('melody, message', [
+    ('1 2 3{ 3_ 4_ 5_ | 6_ } 7 . . |', 'bar 1: a triplet must close inside its bar'),
+    ('1 3{ 2_ 3_ } 4 5 3{ 6_ } |', "bar 1: a triplet holds three equal notes' worth"),
+    ('1 2 3 4 } | 5 . . . |', 'bar 1: "}" closes no triplet'),
+    ('1 3{ 2_ 3{ 3_ 4_ } } 5 6 |', 'bar 1: a triplet inside a triplet'),
+    ('1 2 3 3{ . 4_ 5_ } |', 'bar 1: a dot holds a note across the edge of a triplet'),
+    ('3{ 1_ 2_ 3_ } . 4 5 |', 'bar 1: a dot holds a note across the edge of a triplet'),
+])
+def test_triplet_mistakes_are_named(melody, message):
+    _, _, errors = conv.build(song(melody))
+    assert any(e.startswith(message) for e in errors), errors
+
+
+def test_a_fermata_marks_a_note_or_rest_and_stays_on_the_first_tied_part():
+    line = melody_line(build_ok(song('1 2 3 4^ | 5 0^ 6^ . | . 7 1\' . |')))
+    assert line.startswith("bes4 c'4 d'4 es'4\\fermata | f'4 r4\\fermata g'2\\fermata~ | g'4 a'4 bes'2 |")
+
+
+def test_a_fermata_with_a_slur_and_a_tie_keeps_all_three():
+    line = melody_line(build_ok(song('(1 2^) 3 4^~ | 4 . . . |')))
+    assert line.startswith("bes4( c'4\\fermata) d'4 es'4\\fermata~ | es'1 |")
+
+
+def test_a_triplet_left_open_at_the_bar_line_is_one_mistake_not_two():
+    _, _, errors = conv.build(song('1 2 3{ 3_ 4_ 5_ | 6_ } 7 . . |'))
+    assert errors == ['bar 1: a triplet must close inside its bar']
+
+
+def test_a_triplet_of_a_quarter_and_an_eighth_is_allowed():
+    line = melody_line(build_ok(song('3{ 1 2_ } 3 4 5 |')))
+    assert line.startswith("\\tuplet 3/2 { bes4 c'8 } d'4 es'4 f'4 |")

@@ -48,4 +48,4 @@ An extra track of repeated chords (strings, organ) is harmony, not a voice. It i
 
 Triplets, swing and played (not quantised) recordings give lengths that are not halves or quarters of a beat.
 
-**Control:** the script refuses such a bar and names it. Use a quantised file, or ask the person how the score writes that bar.
+**Control:** the script refuses such a bar and names it. Use a quantised file, or ask the person how the score writes that bar; a triplet can then be typed in the [transcription format](transcription-format.md).

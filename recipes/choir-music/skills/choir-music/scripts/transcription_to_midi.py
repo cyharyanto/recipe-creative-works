@@ -45,7 +45,7 @@ def notes(melody):
         for kind, e in bar['items']:
             if kind != 'event':
                 continue
-            length = sum(e['pieces'], F(0)) * 4
+            length = conv.event_length(e) * 4
             if not e['rest']:
                 pitch = conv.parse_pitch(e['pitch'])[2]
                 if tie_from is not None and out and out[-1][2] == pitch and out[-1][0] + out[-1][1] == t:

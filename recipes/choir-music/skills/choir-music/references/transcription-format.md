@@ -46,6 +46,8 @@ Morn -- ing | light up -- on the hill, | wa -- ters run -- ning |
 | `0` | `0`, `0_` ... | Rest |
 | Tie between equal numbers, `1‿1` | `1'_~ 1'` | The second note is held, not sung again |
 | Slur between different numbers | `(5__ 4__)` | One syllable over both notes |
+| A `3` over three numbers (a triplet) | `3{ 5_ 6_ 7_ }` | Three notes in the time of two; type each number with its own lines |
+| Pause sign (fermata) over a number or rest | `5^`, `0^` | Held longer than written; `^` goes after the lines, before `~` or `)`: `5_^~` |
 | Bar lines | `|`, `||`, `|:`, `:|`, `:|:`, `|.` | Bar line, double, repeats, final |
 | Volta brackets ① ② | `[1`, `[2`, `]` | First and second ending; `]` closes |
 | A section name | `@"Reff"` | Printed above the bar |
@@ -56,8 +58,10 @@ Rules the script applies:
 - Each bar must fill the time signature. Only the first bar (a pickup) and the last may be shorter. A repeat sign may sit inside a bar, as scores often put it before a pickup; the bar still has to add up. A `|:` right after an opening pickup (`5 |: 1 2 3 4 |`) ends the pickup bar.
 - A dot that opens a phrase (at the very start, or right after a repeat sign) is a rest, as in the score's `· 1 2` pickup.
 - A held note carries over a bar line as a tie.
+- A triplet opens with `3{` and closes with `}` in the same bar, and holds three equal notes' worth (`3{ 5_ 6_ 7_ }`, or `3{ 5 6_ }`). A dot inside it holds a note of that triplet; to hold a note across the triplet's edge, type the number again and tie it (`~`).
+- The listening MIDI file plays a triplet in time and a paused note at its written length.
 - A `#` or `b` raises or lowers only the number it is typed on; type it again on each slashed number the score shows. On the staff, LilyPond prints accidentals by staff rules and adds a reminder natural after an altered bar.
-- In meters with an even number of beats (4/4, 6/8, 12/8), a note that starts off the beat and runs over the middle of the bar is tied there, so beat 3 stays visible. The sound is unchanged.
+- In meters with an even number of beats (4/4, 6/8, 12/8), a note that starts off the beat and runs over the middle of the bar is tied there, so beat 3 stays visible. The sound is unchanged. Notes inside a triplet stay whole.
 
 ## Chords
 
