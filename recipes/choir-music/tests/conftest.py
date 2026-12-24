@@ -1,6 +1,6 @@
 import os, subprocess, sys
 
-SKILL = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'skills', 'choir-lead-sheet'))
+SKILL = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'skills', 'choir-music'))
 SCRIPTS = os.path.join(SKILL, 'scripts')
 sys.path.insert(0, SCRIPTS)
 

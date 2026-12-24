@@ -11,15 +11,16 @@
   - Photography
   - Colour and consistency
   tested_on: Windows 11, Adobe Photoshop 2027, Camera Raw 19, driven from WSL
-- title: Choir lead sheet, proofread note by note
-  description: Turn a choir score in numbered notation into a one-page piano lead
-    sheet with melody, chords and words. Intake first, every bar read from magnified tiles,
-    a converter that refuses bars and syllables that do not add up, chords derived from the
-    choir, a sample before the whole sheet. Engraved with LilyPond.
-  path: recipes/choir-lead-sheet/skills/choir-lead-sheet/SKILL.md
-  recipe: recipes/choir-lead-sheet
+- title: Choir music, score, lead sheet and MIDI, proofread note by note
+  description: Turn any one form of a choir song into the others, a choir score in
+    numbered notation (SATB, with a chord key), a one-page piano lead sheet with melody,
+    chords and words, and MIDI files to listen and practise with. Intake first, every bar
+    read from magnified tiles or read back against the MIDI, chords derived from the choir,
+    a sample before the whole song. Engraved with LilyPond.
+  path: recipes/choir-music/skills/choir-music/SKILL.md
+  recipe: recipes/choir-music
   date: '2026-12-16'
   categories:
   - Music
   - Notation
-  tested_on: Ubuntu 24.04, LilyPond 2.24.3, Python 3.13
+  tested_on: Ubuntu 24.04, LilyPond 2.24.3, Python 3.13, reportlab 5.0

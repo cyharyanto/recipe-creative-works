@@ -11,11 +11,11 @@
         { "type": "generic", "path": "skills/photo-set-editing/SKILL.md" }
       ]
     },
-    "recipes/choir-lead-sheet": {
+    "recipes/choir-music": {
       "release-type": "node",
-      "component": "choir-lead-sheet",
+      "component": "choir-music",
       "extra-files": [
-        { "type": "generic", "path": "skills/choir-lead-sheet/SKILL.md" }
+        { "type": "generic", "path": "skills/choir-music/SKILL.md" }
       ]
     }
   }

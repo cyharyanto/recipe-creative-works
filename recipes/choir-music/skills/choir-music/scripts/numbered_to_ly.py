@@ -4,7 +4,7 @@
 usage: numbered_to_ly.py TRANSCRIPTION.txt OUTPUT.ly
 
 The transcription is typed exactly as the score shows it: numbers, octave dots, underlines,
-continuation dots, slashed numbers, bar lines. See references/transcription-format.md.
+continuation dots, slashed numbers, bar lines, triplets, fermatas. See references/transcription-format.md.
 
 Checks before anything is written (any failure: nothing is written, exit code 1):
   - every bar adds up to the time signature (only the first and last bar may be shorter,
@@ -12,7 +12,8 @@ Checks before anything is written (any failure: nothing is written, exit code 1)
   - in each lyric stanza, every bar has as many syllables as sung notes (tied notes and notes
     inside a slur after its first take no syllable);
   - each chord bar fills its melody bar exactly;
-  - every chord name and token is understood.
+  - every chord name and token is understood;
+  - each triplet closes inside its bar, and no dot holds a note across a triplet's edge.
 Prints a bar-by-bar table (beats, sung notes, syllables per stanza, chords) for proofreading.
 Refuses to overwrite OUTPUT.ly.
 """
@@ -27,8 +28,9 @@ DURATIONS = {F(3, 2): '1.', F(1): '1', F(3, 4): '2.', F(1, 2): '2', F(3, 8): '4.
 CHORD_QUALITIES = {'': '', 'm': ':m', 'min': ':m', '7': ':7', 'm7': ':m7', 'maj7': ':maj7',
                    'M7': ':maj7', 'dim': ':dim', 'dim7': ':dim7', 'aug': ':aug', '+': ':aug',
                    'sus': ':sus4', 'sus4': ':sus4', 'sus2': ':sus2', '7sus4': ':sus4.7',
-                   '6': ':6', 'm6': ':m6', '9': ':9', 'add9': ':5.9', 'm9': ':m9'}
-NOTE_RE = re.compile(r"^(\()?([#b])?([0-7])('+|,+)?(_*)(~)?(\))?$")
+                   '6': ':6', 'm6': ':m6', 'm7b5': ':m7.5-', '9': ':9', 'add9': ':5.9', 'm9': ':m9'}
+NOTE_RE = re.compile(r"^(\()?([#b])?([0-7])('+|,+)?(_*)(\^)?(~)?(\))?$")
+TRIPLET = F(2, 3)       # a triplet plays three notes in the time of two
 CONT_RE = re.compile(r'^\.(_*)$')
 
 
@@ -100,6 +102,11 @@ class Key:
         return lily_name(letter, alter) + ("'" * octave if octave > 0 else ',' * -octave)
 
 
+def event_length(e):
+    """How long a note or rest sounds, in whole notes: its written values, shortened in a triplet."""
+    return sum(e['pieces'], F(0)) * e.get('scale', 1)
+
+
 def split_duration(total):
     """Largest-first pieces that LilyPond can write as one note value each."""
     pieces, left = [], total
@@ -161,8 +168,13 @@ class Melody:
         in_slur = False
         tie_pending = False
         markup = None
+        triplet = None          # the open triplet's number, counted from 1; None outside a triplet
+        triplets, triplet_start, broken = 0, F(0), False
         for tok in tokens:
             bar = self.bars[-1]
+            if tok in self.BAR_TOKENS and triplet is not None:
+                self.errors.append(f'bar {len(self.bars)}: a triplet must close inside its bar')
+                triplet, broken = None, True    # its "}" in the next bar is part of the same mistake
             if tok in self.BAR_TOKENS:
                 bar_full = bar['length'] == self.measure
                 is_repeat = tok in ('|:', ':|', ':|:')
@@ -179,37 +191,62 @@ class Melody:
                     bar['items'].append(('bar', self.BAR_TOKENS[tok]))
                 self._new_bar()
                 continue
+            if tok == '3{':
+                if triplet is not None:
+                    self.errors.append(f'bar {len(self.bars)}: a triplet inside a triplet'); continue
+                triplets += 1; triplet, triplet_start, broken = triplets, bar['length'], False
+                bar['items'].append(('triplet', '\\tuplet 3/2 {')); continue
+            if tok == '}':
+                if triplet is None:
+                    if not broken:
+                        self.errors.append(f'bar {len(self.bars)}: "}}" closes no triplet')
+                    broken = False; continue
+                try:
+                    split_duration(bar['length'] - triplet_start)
+                except TranscriptionError:
+                    self.errors.append(f'bar {len(self.bars)}: a triplet holds three equal notes\' worth, '
+                                       'for example 3{ 5_ 6_ 7_ } or 3{ 5 6_ }')
+                triplet = None
+                bar['items'].append(('triplet', '}')); continue
             if tok in ('[1', '[2', '[3', ']'):
                 bar['items'].append(('volta', tok)); continue
             if tok.startswith('^"'):
                 markup = tok[2:-1]; continue
             if tok.startswith('@"'):
                 bar['items'].append(('label', tok[2:-1])); continue
+            scale = TRIPLET if triplet is not None else F(1)
             cont = CONT_RE.match(tok)
             if cont:
                 value = self.measure_unit / (2 ** len(cont.group(1)))
                 if last is None:            # a dot that opens a phrase is a rest
-                    last = {'rest': True, 'pieces': [value], 'bar': bar, 'start': bar['length']}
-                    bar['items'].append(('event', last)); bar['length'] += value
+                    last = {'rest': True, 'pieces': [value], 'bar': bar, 'start': bar['length'],
+                            'scale': scale, 'triplet': triplet}
+                    bar['items'].append(('event', last)); bar['length'] += value * scale
+                    continue
+                if last.get('triplet') != triplet:
+                    self.errors.append(f'bar {len(self.bars)}: a dot holds a note across the edge of a '
+                                       'triplet; type the note again there and tie it (~)')
+                    bar['length'] += value * scale
                     continue
                 if last['bar'] is not bar:      # continuation across a bar line: a tie
-                    event = dict(last, pieces=[value], bar=bar, start=F(0), markup=None,
+                    event = dict(last, pieces=[value], bar=bar, start=F(0), markup=None, fermata=False,
                                  slur_open=False, slur_close=last.get('slur_close', False))
                     last['slur_close'] = False      # the slur ends on the held part
                     last['tie_out'] = True
                     bar['items'].append(('event', event)); last = event
                 else:
                     last['pieces'].append(value)
-                bar['length'] += value
+                bar['length'] += value * scale
                 continue
             m = NOTE_RE.match(tok)
             if not m:
                 self.errors.append(f'bar {len(self.bars)}: token "{tok}" not understood'); continue
-            open_slur, acc, digit, octs, unders, tie, close_slur = m.groups()
+            open_slur, acc, digit, octs, unders, fermata, tie, close_slur = m.groups()
             value = self.measure_unit / (2 ** len(unders))
             degree = int(digit)
             if degree == 0:
-                event = {'rest': True, 'pieces': [value], 'bar': bar, 'start': bar['length']}
+                event = {'rest': True, 'pieces': [value], 'bar': bar, 'start': bar['length'],
+                         'fermata': bool(fermata)}
             else:
                 marks = (len(octs) if octs and octs[0] == "'" else -len(octs)) if octs else 0
                 pitch = self.key.pitch(degree, {'#': 1, 'b': -1, None: 0}[acc], marks)
@@ -217,7 +254,7 @@ class Melody:
                 event = {'rest': False, 'pitch': pitch, 'pieces': [value], 'bar': bar,
                          'start': bar['length'],
                          'slur_open': bool(open_slur), 'slur_close': bool(close_slur),
-                         'tie_out': bool(tie), 'markup': markup}
+                         'tie_out': bool(tie), 'markup': markup, 'fermata': bool(fermata)}
                 markup = None
                 if sung:
                     bar['sung'] += 1
@@ -228,9 +265,12 @@ class Melody:
                 tie_pending = bool(tie)
             if degree == 0:
                 tie_pending = False
+            event['scale'], event['triplet'] = scale, triplet
             bar['items'].append(('event', event))
-            bar['length'] += value
+            bar['length'] += value * scale
             last = event
+        if triplet is not None:
+            self.errors.append(f'bar {len(self.bars)}: a triplet must close inside its bar')
         if not self.bars[-1]['items']:
             self.bars.pop()
         for i, bar in enumerate(self.bars, 1):
@@ -252,6 +292,8 @@ class Melody:
             for kind, item in bar['items']:
                 if kind == 'bar':
                     words.append(f'\\bar "{item}"')
+                elif kind == 'triplet':
+                    words.append(item)
                 elif kind == 'label':
                     words.append(f'\\sectionLabel "{esc(item)}"')
                 elif kind == 'volta':
@@ -267,20 +309,25 @@ class Melody:
     def _event(self, e):
         """One note or rest as LilyPond durations. In 4/4 (and other even meters) a value that
         starts off the beat and runs over the middle of the bar is tied there, so beat 3 shows."""
-        start, total = e['start'], sum(e['pieces'], F(0))
+        start, total = e['start'], sum(e['pieces'], F(0))      # written values; a triplet shortens them
         mid = self.measure / 2
         beats = self.measure / self.measure_unit
-        if beats % 2 == 0 and beats >= 4 and start < mid < start + total and start % self.measure_unit:
+        if e.get('triplet'):
+            pieces = split_duration(total)
+        elif beats % 2 == 0 and beats >= 4 and start < mid < start + total and start % self.measure_unit:
             pieces = split_duration(mid - start) + split_duration(start + total - mid)
         else:
             pieces = split_duration(total)
+        fermata = '\\fermata' if e.get('fermata') else ''
         if e['rest']:
-            return ' '.join(f'r{DURATIONS[p]}' for p in pieces)
+            return ' '.join(f'r{DURATIONS[p]}' + (fermata if j == 0 else '') for j, p in enumerate(pieces))
         notes = []
         for j, p in enumerate(pieces):
             note = e['pitch'] + DURATIONS[p]
             if j == 0 and e.get('markup'):
                 note += f'^\\markup {{ \\italic "{esc(e["markup"])}" }}'
+            if j == 0:
+                note += fermata
             last_piece = j == len(pieces) - 1
             if not last_piece or e.get('tie_out'):
                 note += '~'
@@ -461,7 +508,8 @@ def build(text):
     ly += ['  >>', '  \\layout {', '    indent = 0',
            '    \\context { \\Score \\accidentalStyle modern }',
            '    \\context { \\Lyrics \\override LyricSpace.minimum-distance = #1.6',
-           '                \\override LyricHyphen.minimum-distance = #0.8 }', '  }', '}']
+           '                \\override LyricHyphen.minimum-distance = #0.8 }', '  }',
+           '  \\midi { }', '}']
     if notes:
         ly += ['', '\\markup \\vspace #1.5', '\\markup \\small \\column {',
                '  \\line { \\bold "Notes for the pianist" }']
