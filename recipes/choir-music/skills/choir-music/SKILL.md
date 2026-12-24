@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Needs file access, a shell, Python 3.10+ with Pillow, mido and reportlab, and LilyPond 2.24 or newer for lead sheets (poppler-utils for previews). Tested only on Ubuntu 24.04 with Python 3.13, LilyPond 2.24.3 and reportlab 5.0.
 metadata:
   repository: "https://github.com/cyharyanto/recipe-creative-works"
-  version: "0.0.0" # x-release-please-version
+  version: "0.1.0" # x-release-please-version
 ---
 
 # A choir song in three forms: a test-first recipe
